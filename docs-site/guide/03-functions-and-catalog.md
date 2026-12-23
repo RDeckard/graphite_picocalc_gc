@@ -81,8 +81,8 @@ like any other function:
 diff(x^2, x)               2x
 ```
 
-They also have a menu, on `F6` from the home screen, or the typed command
-`cas`. See the symbolic-math section of the main feature list.
+To open the menu for these functions, type `cas` on the home screen and
+press ENTER. See the symbolic-math section of the main feature list.
 
 ## When a call does not work
 

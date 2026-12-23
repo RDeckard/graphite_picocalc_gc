@@ -68,9 +68,8 @@ graphs included, and the status bar shows the file's name for a moment.
 It cannot capture graphics drawn by a
 [Python script](../guide/16-micropython.md#taking-over-the-screen).
 
-`F6` is `Shift+F1` and opens the CAS menu. The keyboard turns Shift chords into
-their own key codes, which is why bindings in this firmware use `Alt` and
-`Ctrl` rather than Shift.
+On the home screen, `F6` (`Shift+F1`) opens the app launcher. Type `cas`
+and press ENTER to open the CAS menu.
 
 ## Screens you reach by typing
 

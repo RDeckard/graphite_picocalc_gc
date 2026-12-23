@@ -3,10 +3,9 @@
 > **Generated file — do not edit by hand.** Regenerate with
 > `python3 scripts/gen-doc-reference.py` (source: `src/apps/help_screen.cpp (kSyntaxLines)`).
 
-Mirrors the on-device `F5` HELP screen's tab of the same name.
-Lines are curated for a narrow on-device display column; wrapped
-continuations (marked by a leading space in the source) are
-rejoined below, everything else is kept as its own line verbatim.
+On the home screen, type `help` or `?` and press ENTER. Use LEFT or RIGHT
+to select the SYNTAX tab.
+Indented continuation lines are joined here for readability.
 
 ## CASE
 

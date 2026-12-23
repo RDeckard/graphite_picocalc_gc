@@ -18,8 +18,8 @@ without newlib and fails at link time with
 ## Clone the repository and the Pico SDK
 
 ```bash
-git clone <this-repo>
-cd picocalc_gc
+git clone --recurse-submodules https://github.com/RDeckard/graphite_picocalc_gc.git
+cd graphite_picocalc_gc
 git clone -b 2.2.0 --recurse-submodules https://github.com/raspberrypi/pico-sdk.git
 ```
 

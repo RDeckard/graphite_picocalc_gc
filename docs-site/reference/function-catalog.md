@@ -3,9 +3,10 @@
 > **Generated file — do not edit by hand.** Regenerate with
 > `python3 scripts/gen-doc-reference.py` (source: `src/math/catalog.cpp`).
 
-Every function the expression parser recognizes, in the same order
-as the on-device `F5` HELP screen's FUNC tab (it reads this exact
-table).
+On the home screen, type `help` or `?` and press ENTER. Use LEFT or RIGHT
+to select the FUNC tab.
+The on-device catalog and the expression parser use the same table
+shown below.
 
 | Name | Signature | Description | Arity |
 |---|---|---|---|

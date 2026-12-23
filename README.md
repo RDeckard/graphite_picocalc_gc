@@ -10,6 +10,10 @@ TI-83/84-inspired graphing calculator firmware for the
 on the Raspberry Pi Pico SDK. Runs on both the Pico 1 H (RP2040) and Pico 2 H
 (RP2350) modules from one source tree.
 
+> To use [standby and power-off](USAGE.md#standby-and-power-off) in this
+> fork, [build from source](#quick-start-building-from-source). The release
+> download and badges refer to upstream Graphite.
+
 **[Download v0.5.2](https://github.com/moodoki/graphite_picocalc_gc/releases/latest)**
 · [Features](FEATURES.md) · [How to use it](USAGE.md) ·
 [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
@@ -83,7 +87,7 @@ Details in [docs/hardware.md](docs/hardware.md).
 
 Grab `picocalc_graphcalc-pico.uf2` (Pico 1) or `picocalc_graphcalc-pico2.uf2`
 (Pico 2) from the
-[latest release](https://github.com/moodoki/graphite_picocalc_gc/releases/latest),
+[latest upstream release](https://github.com/moodoki/graphite_picocalc_gc/releases/latest),
 hold **BOOTSEL** while plugging in USB-C, and drop the file onto the volume
 that appears. Then read [USAGE.md](USAGE.md).
 
@@ -97,7 +101,7 @@ brew install --cask gcc-arm-embedded   # ARM GNU Toolchain → /Applications/Arm
 # and fails at link with "nosys.specs: No such file or directory".
 
 # 2. Clone this repo, plus the Pico SDK inside it
-git clone https://github.com/moodoki/graphite_picocalc_gc.git
+git clone --recurse-submodules https://github.com/RDeckard/graphite_picocalc_gc.git
 cd graphite_picocalc_gc
 git clone -b 2.2.0 --recurse-submodules https://github.com/raspberrypi/pico-sdk.git
 

@@ -34,6 +34,12 @@ GENERATED_NOTICE = (
 )
 
 
+HELP_NAV = (
+    "On the home screen, type `help` or `?` and press ENTER. Use LEFT or RIGHT\n"
+    "to select the {tab} tab."
+)
+
+
 def escape_cell(text: str) -> str:
     """Escape a value for use inside a markdown table cell."""
     return text.replace("\\", "\\\\").replace("|", "\\|")
@@ -107,9 +113,9 @@ def render_function_catalog(entries: list[dict[str, str]]) -> str:
         "",
         GENERATED_NOTICE.format(src="src/math/catalog.cpp").rstrip(),
         "",
-        "Every function the expression parser recognizes, in the same order",
-        "as the on-device `F5` HELP screen's FUNC tab (it reads this exact",
-        "table).",
+        HELP_NAV.format(tab="FUNC"),
+        "The on-device catalog and the expression parser use the same table",
+        "shown below.",
         "",
         "| Name | Signature | Description | Arity |",
         "|---|---|---|---|",
@@ -216,7 +222,9 @@ def unescape_c(literal: str) -> str:
     return C_ESCAPE_RE.sub(sub, literal)
 
 
-def render_line_reference(title: str, src_label: str, lines_in: list[str]) -> str:
+def render_line_reference(
+    title: str, tab: str, src_label: str, lines_in: list[str]
+) -> str:
     """Turn a curated, screen-wrapped line array into markdown.
 
     Lines starting with '#' become '## ' section headings (curated
@@ -233,10 +241,8 @@ def render_line_reference(title: str, src_label: str, lines_in: list[str]) -> st
         "",
         GENERATED_NOTICE.format(src=src_label).rstrip(),
         "",
-        "Mirrors the on-device `F5` HELP screen's tab of the same name.",
-        "Lines are curated for a narrow on-device display column; wrapped",
-        "continuations (marked by a leading space in the source) are",
-        "rejoined below, everything else is kept as its own line verbatim.",
+        HELP_NAV.format(tab=tab),
+        "Indented continuation lines are joined here for readability.",
         "",
     ]
 
@@ -279,12 +285,13 @@ def main() -> int:
 
     (OUT_DIR / "key-reference.md").write_text(
         render_line_reference(
-            "Key Reference", "src/apps/help_screen.cpp (kKeysLines)", keys_lines
+            "Key Reference", "KEYS", "src/apps/help_screen.cpp (kKeysLines)", keys_lines
         )
     )
     (OUT_DIR / "syntax-reference.md").write_text(
         render_line_reference(
             "Syntax Reference",
+            "SYNTAX",
             "src/apps/help_screen.cpp (kSyntaxLines)",
             syntax_lines,
         )
