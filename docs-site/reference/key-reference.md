@@ -5,7 +5,6 @@
 
 On the home screen, type `help` or `?` and press ENTER. Use LEFT or RIGHT
 to select the KEYS tab.
-Indented continuation lines are joined here for readability.
 
 ## EVERY SCREEN
 

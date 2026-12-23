@@ -5,8 +5,6 @@
 
 On the home screen, type `help` or `?` and press ENTER. Use LEFT or RIGHT
 to select the FUNC tab.
-The on-device catalog and the expression parser use the same table
-shown below.
 
 | Name | Signature | Description | Arity |
 |---|---|---|---|

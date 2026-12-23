@@ -59,6 +59,8 @@ The same five mean the same thing on every screen:
 
 Plus `HOME` to come back here, and `ESC` to go back or cancel an edit.
 
+On the home screen, `F6` (`Shift+F1`) opens the app launcher.
+
 ## Save a screenshot
 
 `Alt+P` saves the screen you are looking at as a PNG, in
@@ -67,9 +69,6 @@ graphs included, and the status bar shows the file's name for a moment.
 
 It cannot capture graphics drawn by a
 [Python script](../guide/16-micropython.md#taking-over-the-screen).
-
-On the home screen, `F6` (`Shift+F1`) opens the app launcher. Type `cas`
-and press ENTER to open the CAS menu.
 
 ## Screens you reach by typing
 
@@ -81,6 +80,7 @@ Several screens have no key of their own — type their name on the home screen:
 | `lists` | The list editor |
 | `stats` | Statistics |
 | `mat` | The matrix editor |
+| `cas` | The CAS menu |
 | `diag` | Hardware diagnostics |
 
 `help` is the one to remember. It carries the full function catalog, a

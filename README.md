@@ -10,9 +10,9 @@ TI-83/84-inspired graphing calculator firmware for the
 on the Raspberry Pi Pico SDK. Runs on both the Pico 1 H (RP2040) and Pico 2 H
 (RP2350) modules from one source tree.
 
-> To use [standby and power-off](USAGE.md#standby-and-power-off) in this
-> fork, [build from source](#quick-start-building-from-source). The release
-> download and badges refer to upstream Graphite.
+> The download below is the upstream release. For
+> [standby and power-off](USAGE.md#standby-and-power-off),
+> [build this fork from source](#quick-start-building-from-source).
 
 **[Download v0.5.2](https://github.com/moodoki/graphite_picocalc_gc/releases/latest)**
 · [Features](FEATURES.md) · [How to use it](USAGE.md) ·
@@ -53,9 +53,8 @@ on the Raspberry Pi Pico SDK. Runs on both the Pico 1 H (RP2040) and Pico 2 H
   row-echelon form, eigenvalues and eigenvectors.
 - **Complex numbers** throughout — `a+bi` and `r∠θ` modes, with complex-valued
   variables, lists and matrices.
-- **Persistence** — Graphite saves history, variables and graph settings
-  to the SD card. Standby keeps your session in memory. Save your edits
-  before using `poweroff` or holding ON/OFF.
+- **Persistence** — history, variables and graph settings are saved to the
+  SD card.
 
 <p align="center">
   <img src="docs-site/images/natural-math.png" width="320"

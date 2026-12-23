@@ -114,8 +114,6 @@ def render_function_catalog(entries: list[dict[str, str]]) -> str:
         GENERATED_NOTICE.format(src="src/math/catalog.cpp").rstrip(),
         "",
         HELP_NAV.format(tab="FUNC"),
-        "The on-device catalog and the expression parser use the same table",
-        "shown below.",
         "",
         "| Name | Signature | Description | Arity |",
         "|---|---|---|---|",
@@ -242,7 +240,6 @@ def render_line_reference(
         GENERATED_NOTICE.format(src=src_label).rstrip(),
         "",
         HELP_NAV.format(tab=tab),
-        "Indented continuation lines are joined here for readability.",
         "",
     ]
 
