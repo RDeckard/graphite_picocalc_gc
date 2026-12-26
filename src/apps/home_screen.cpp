@@ -554,6 +554,8 @@ HomeScreen::PowerRequest HomeScreen::submit_input() {
             request = PowerRequest::kStandby;
         } else if (std::strcmp(cmd, "poweroff") == 0) {
             request = PowerRequest::kPowerOff;
+        } else if (std::strcmp(cmd, "bootloader") == 0) {
+            request = PowerRequest::kBootMenu;
         }
         if (request != PowerRequest::kNone || handle_command(cmd)) {
             input_.clear();

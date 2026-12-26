@@ -54,9 +54,9 @@ Pick the `.uf2` matching your board: **Pico 1 H (RP2040)** or
 
 3. The device reboots into the new firmware automatically.
 
-Already running firmware and want to reflash without unplugging to find
-BOOTSEL? From the running firmware: **Home -> F3 MODE -> "Reboot to
-bootloader" -> ENTER**.
+Already running Graphite? Use **Home → F3 MODE → USB BOOTSEL → ENTER**
+for USB flashing. **Bootloader (SD)** opens the OS menu on the SD card
+when UF2 Loader is installed.
 
 ## Next
 

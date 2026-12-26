@@ -10,13 +10,14 @@
 #include "math/format.hpp"
 #include "math/types.hpp"
 #include "apps/graph_model.hpp"
+#include "apps/home_screen.hpp"
 #include "graph/graph_state.hpp"
 
 namespace apps {
 
 namespace {
 constexpr int kTopY = 30;
-constexpr int kRowH = 34;
+constexpr int kRowH = 30;
 
 // Row indices
 constexpr int kRowAngle = 0;
@@ -26,6 +27,7 @@ constexpr int kRowGraphMode = 3;
 constexpr int kRowNumber = 4;
 constexpr int kRowSeqPlot = 5;  // Sequence-mode plot style (4D.7)
 constexpr int kRowReboot = 6;
+constexpr int kRowBootMenu = 7;
 }  // namespace
 
 void ModeScreen::adjust(int dir) const {
@@ -72,10 +74,6 @@ void ModeScreen::adjust(int dir) const {
             save_graph_state();
             break;
         }
-        case kRowReboot:
-            if (dir != 0) {  // Only on ENTER/select, handled in on_key
-            }
-            break;
         default:
             break;
     }
@@ -108,6 +106,8 @@ bool ModeScreen::on_key(const platform::KeyEvent& ev) {
                 // Reboot into the RP2 USB bootloader (BOOTSEL) on hardware,
                 // or exit cleanly on the host build.
                 platform::reboot_bootloader();
+            } else if (selected_ == kRowBootMenu) {
+                home_screen().request_boot_menu();
             } else {
                 adjust(+1);
             }
@@ -127,13 +127,9 @@ void ModeScreen::render(gfx::Framebuffer& fb) {
     fb.clear(kBlack);
 
     const char* const rows[kNumRows][2] = {
-        {"Angle", nullptr},
-        {"Display", nullptr},
-        {"Fix digits", nullptr},
-        {"Graph mode", nullptr},
-        {"Number", nullptr},
-        {"Seq plot", nullptr},
-        {"Reboot to bootloader", nullptr},
+        {"Angle", nullptr},       {"Display", nullptr},         {"Fix digits", nullptr},
+        {"Graph mode", nullptr},  {"Number", nullptr},          {"Seq plot", nullptr},
+        {"USB BOOTSEL", nullptr}, {"Bootloader (SD)", nullptr},
     };
 
     char angle_val[8];
@@ -168,8 +164,8 @@ void ModeScreen::render(gfx::Framebuffer& fb) {
         number_val = number_buf;
     }
 
-    const char* const values[kNumRows] = {angle_val,  disp_val,     fix_val,  gmode_val,
-                                          number_val, seq_plot_val, "[ENTER]"};
+    const char* const values[kNumRows] = {angle_val,  disp_val,     fix_val,   gmode_val,
+                                          number_val, seq_plot_val, "[ENTER]", "[ENTER]"};
 
     for (int i = 0; i < kNumRows; ++i) {
         const int y = kTopY + i * kRowH;
@@ -181,8 +177,10 @@ void ModeScreen::render(gfx::Framebuffer& fb) {
                          kGreen);
     }
 
-    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 8, "LEFT/RIGHT change   ESC back",
-                     kGrayLine);
+    const char* hint = selected_ == kRowBootMenu ? "ENTER opens the OS menu on SD"
+                       : selected_ == kRowReboot ? "ENTER reboots for USB flashing"
+                                                 : "LEFT/RIGHT change   ESC back";
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 8, hint, kGrayLine);
 
     const char* const keys[6] = {"", "", "", "", "", ""};
     ui::draw_softkeys(fb, keys);

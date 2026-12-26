@@ -90,6 +90,16 @@ Grab `picocalc_graphcalc-pico.uf2` (Pico 1) or `picocalc_graphcalc-pico2.uf2`
 hold **BOOTSEL** while plugging in USB-C, and drop the file onto the volume
 that appears. Then read [USAGE.md](USAGE.md).
 
+## SD menu builds
+
+For a storage-aware UF2 Loader, use the packaged `Graphite.uf2`. When building from source, run this from the repository root with your board, raw UF2 and the version in your build. Example for Pico 1:
+
+```sh
+python3 tools/package_sd.py pico build/pico/picocalc_graphcalc.uf2 Graphite.uf2 69d7734-rd4.2
+```
+
+Copy the result to `pico1-apps/` on the SD. For Pico 2 W, use `pico2_w`, its own build and `pico2-apps/`. Graphite keeps settings in `/picocalc/settings.dat` on the SD.
+
 ## Quick start (building from source)
 
 ```bash
@@ -116,8 +126,9 @@ export PICO_TOOLCHAIN_PATH="/Applications/ArmGNUToolchain/16.2.rel1/arm-none-eab
 cp build/pico/picocalc_graphcalc.uf2 /Volumes/RPI-RP2/
 ```
 
-Already running Graphite? **Home → `F3` MODE → "Reboot to bootloader"** saves
-reaching for the button. Full setup notes:
+Already running Graphite? **Home → `F3` MODE → USB BOOTSEL → ENTER** opens
+USB flashing. **Bootloader (SD)** opens the [OS menu](USAGE.md#mode-f3)
+on devices with UF2 Loader. Full setup notes:
 [docs/dev-environment.md](docs/dev-environment.md).
 
 ## Documentation

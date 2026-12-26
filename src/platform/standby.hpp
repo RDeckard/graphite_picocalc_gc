@@ -19,6 +19,8 @@ bool run(Lights& resume, void (*before_sleep)(Lights&) = nullptr);
 bool shutdown_enabled();
 bool shutdown_requested(bool wake = false);
 void answer_shutdown(bool ready);
+// Relinquish the optional shutdown handshake before a Pico-only reset.
+bool leave_shutdown();
 
 // Request shutdown once. A return means power is still present.
 void power_off();

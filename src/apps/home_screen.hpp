@@ -24,7 +24,8 @@ public:
     const char* status_title(char* /*buf*/, std::size_t /*cap*/) const override { return "HOME"; }
 
     // The main loop handles these after Enter, with no keyboard read in flight.
-    enum class PowerRequest : uint8_t { kNone, kStandby, kPowerOff };
+    enum class PowerRequest : uint8_t { kNone, kStandby, kPowerOff, kBootMenu };
+    void request_boot_menu() { power_request_ = PowerRequest::kBootMenu; }
     PowerRequest take_power_request();
 
     // Load history + variables from SD (called once at boot).

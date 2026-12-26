@@ -17,6 +17,7 @@
 
 #include "config.hpp"
 #include "platform/app_registry.hpp"
+#include "platform/boot_menu.hpp"
 #include "platform/boot_trace.hpp"
 #include "platform/fault.hpp"
 #include "platform/io_scratch.hpp"
@@ -77,6 +78,37 @@ platform::InitStatus g_init_status;
     mgr.current()->invalidate_band(0, ui::kStatusBarH);
     platform::power::note_activity();
     return true;
+}
+
+[[gnu::noinline, gnu::noclone]] void handle_boot_menu(ui::ScreenManager& mgr) {
+    const char* message = "F2: save first";
+    if (!ui::text_editor().dirty()) {
+        gfx::display_wait_idle();
+        using Error = platform::BootMenuError;
+        switch (platform::reboot_sd_menu()) {
+            case Error::kNoLoader:
+                message = "No UF2 Loader";
+                break;
+            case Error::kMissing:
+                message = "No SD menu";
+                break;
+            case Error::kInvalid:
+                message = "Bad SD menu";
+                break;
+            case Error::kRead:
+                message = "SD read failed";
+                break;
+            case Error::kSave:
+                message = "Save failed";
+                break;
+            case Error::kController:
+                message = "BIOS busy";
+                break;
+        }
+    }
+    ui::set_notice(message, false);
+    mgr.current()->invalidate_band(0, ui::kStatusBarH);
+    platform::power::note_activity();
 }
 
 // SD read/write self-test result (task 1.5 acceptance).
@@ -1029,6 +1061,8 @@ int main() {
         }
         if (handle_shutdown(mgr, false)) {
             dirty = true;
+        } else if (request == PowerRequest::kBootMenu) {
+            handle_boot_menu(mgr);
         } else if (request == PowerRequest::kPowerOff && ui::text_editor().dirty()) {
             ui::set_notice("F2: save first", false);
             mgr.current()->invalidate_band(0, ui::kStatusBarH);

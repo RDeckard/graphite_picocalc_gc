@@ -35,7 +35,7 @@ Save notes and scripts with `F2` before holding ON/OFF to shut down.
 With BIOS RD4, Graphite can cancel shutdown while a note or script has unsaved
 changes. Return to that editor, save with `F2` or press ESC twice to discard,
 then try again. Older controllers can cut power immediately.
-The home commands `standby` and `poweroff` require the keypad.
+The home commands `standby`, `poweroff` and `bootloader` require the keypad.
 
 ## A note on modifier keys
 
@@ -54,7 +54,7 @@ The same five keys mean the same thing on every screen:
 |-----|---------|
 | `F1` EDIT | The active graph mode's editor (Y= / PAR / POLAR / SEQ) |
 | `F2` WIN | Window settings |
-| `F3` MODE | Mode settings |
+| `F3` MODE | Mode settings, SD boot menu and USB flashing |
 | `F4` TRC | Trace — opens the graph if you are not already there |
 | `F5` GRPH | Graph, and graph ↔ table from there |
 | `HOME` | Back to the home screen |
@@ -100,6 +100,7 @@ the home screen:
 | `settings`, `setup` | Standby and brightness settings |
 | `standby` | Pause the session until you tap ON/OFF |
 | `poweroff` | Shut down completely. Save your work first |
+| `bootloader` | Open the OS menu on the SD card once. Keep the card inserted |
 | `diag` | Hardware diagnostics |
 | `files` | SD file browser |
 | `py <statement>` | Runs one line of Python and shows what it printed. State persists between calls, so `py a=6*7` then `py print(a)` works |
@@ -137,10 +138,17 @@ fraction (denominators up to 10000).
 
 Angle (RADIAN / DEGREE), display format (FLOAT / FIX / SCI / ENG) and fix
 digits, **graph mode** (FUNC / PARAM / POLAR / SEQ), **number mode**
-(REAL / `a+bi` / `r∠θ`), brightness, and reboot to the USB bootloader for
-flashing.
+(REAL / `a+bi` / `r∠θ`) and sequence plot style. Change a value with
+`LEFT`, `RIGHT` or `ENTER`. Use `settings` at home for brightness.
 
-`LEFT`/`RIGHT` change a value; `ENTER` selects, and activates the reboot row.
+To switch systems, save notes and scripts with `F2`, select **Bootloader (SD)**
+and press `ENTER`, or type `bootloader` at home. Graphite saves pending
+settings and restarts the Pico once into the OS menu. Keep the card inserted.
+This needs UF2 Loader and the matching menu at the root of the card
+(`BOOT2040.UF2` on Pico 1 or `BOOT2350.UF2` on Pico 2). If the menu is
+missing or invalid, or saving fails, Graphite stays open and shows an error.
+
+For flashing over USB, select **USB BOOTSEL** and press `ENTER`.
 
 ## Editors (`F1`)
 

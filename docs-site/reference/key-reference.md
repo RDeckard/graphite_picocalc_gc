@@ -10,7 +10,7 @@ to select the KEYS tab.
 
 - `F1 EDIT  editor (Y=/PAR/POL)`
 - `F2 WIN   window settings`
-- `F3 MODE  mode settings`
+- `F3 MODE  modes and boot menu`
 - `F4 TRC   trace (opens graph)`
 - `F5 GRPH  graph <-> table`
 - `F6 APPS  app launcher (home)`
@@ -23,6 +23,7 @@ to select the KEYS tab.
 - `help (?) this help`
 - `standby  pause until ON/OFF`
 - `poweroff turn off fully save work first`
+- `bootloader SD menu (F3 MODE)`
 - `apps     app launcher (also F6; app also ok)`
 - `diag     diagnostics screen`
 - `files    SD file browser`
@@ -157,7 +158,9 @@ to select the KEYS tab.
 - `ENTER    edit value`
 - `DEL      clear + edit empty`
 
-## MODE
+## MODE (F3)
 
 - `LT/RT    change value`
-- `ENTER    select / reboot row`
+- `ENTER    select or reboot`
+- `USB BOOTSEL for USB flashing`
+- `Bootloader (SD) opens the OS menu once. Save with F2 first. Keep the menu card inserted.`

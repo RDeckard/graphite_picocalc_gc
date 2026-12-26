@@ -214,6 +214,24 @@ bool shutdown_requested(bool wake) {
     return g_registered && state == kShutdownPending;
 }
 
+bool leave_shutdown() {
+    if (!g_registered) {
+        // A lost Join reply may have left the controller registered. Older
+        // controllers have no shutdown register and must never get a write.
+        const int state = value(kShutdown);
+        if (state != kRegistered && state != kShutdownPending) {
+            return state != kCut;
+        }
+    }
+    for (unsigned i = 0; i < 3; ++i) {
+        if (value(kShutdown | kWrite, kDisarm) == kAvailable || value(kShutdown) == kAvailable) {
+            g_registered = false;
+            return true;
+        }
+    }
+    return false;
+}
+
 void power_off() {
     // Stock 1.7 clamps a two-second request to six seconds. Even if the
     // reply is lost, the controller may be counting down. Keep the bus
