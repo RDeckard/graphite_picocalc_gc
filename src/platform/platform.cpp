@@ -1,6 +1,7 @@
 #include "platform/platform.hpp"
 
 #include "platform/boot_trace.hpp"
+#include "platform/power.hpp"
 
 namespace platform {
 
@@ -17,6 +18,7 @@ InitStatus init() {
     // ST7365P GRAM during pico_lcd_init()'s TFT_DISPON + sleep_ms(120) before
     // clear() runs (#72).
     display().set_backlight(0);
+    power::reset_keyboard_light();
     display().init();
     status.display = display().initialized();
     // Clear uninitialized ST7365P GRAM before lighting the backlight so cold
@@ -29,7 +31,7 @@ InitStatus init() {
     // that never started -- which is exactly the distinction two "it won't
     // boot" incidents could not be made on. Lit-but-blank is a diagnosis;
     // dark is not. power::load() still applies the persisted level later.
-    display().set_backlight(200);
+    power::light_display();
 
     boot_stage(BootStage::kPsram);
     // A board that has wedged here on consecutive boots comes up without

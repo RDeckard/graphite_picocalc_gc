@@ -139,9 +139,13 @@ Settings& settings() {
     return s;
 }
 
-void request_apply() {}
+void request_apply(const Settings& /*previous*/) {}
 
-void tick() {}
+void request_refresh() {}
+
+bool tick() {
+    return false;
+}
 
 void note_activity() {}
 
@@ -151,8 +155,8 @@ bool standby_due() {
 
 void suspend() {}
 
-bool save(const Storage& /*storage*/) {
-    return false;
+bool flush() {
+    return true;
 }
 
 bool load(const Storage& /*storage*/) {

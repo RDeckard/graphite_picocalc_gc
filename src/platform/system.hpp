@@ -8,6 +8,12 @@ namespace platform {
 // keyboard bus is idle. Bit 7 selects a write. Returns a raw word or -1.
 int stm32_exchange(uint8_t reg, uint8_t value = 0);
 
+// For registers whose low reply byte echoes the selected register.
+inline int stm32_value(uint8_t reg, uint8_t arg = 0) {
+    const int reply = stm32_exchange(reg, arg);
+    return reply >= 0 && (reply & 0xff) == (reg & 0x7f) ? reply >> 8 : -1;
+}
+
 // Battery state from the STM32 south bridge.
 struct BatteryInfo {
     int percent = -1;  // -1 if unavailable

@@ -9,6 +9,7 @@
 #include "pico/time.h"
 
 #include "platform/keyboard.hpp"
+#include "platform/power.hpp"
 
 extern "C" {
 #include "i2ckbd/i2ckbd.h"
@@ -195,6 +196,7 @@ float die_temp_c() {
 }
 
 void reboot_bootloader() {
+    power::flush();
     reset_usb_boot(0, 0);
 }
 

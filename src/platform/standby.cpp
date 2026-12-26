@@ -1,5 +1,7 @@
 #include "platform/standby.hpp"
 
+#include <algorithm>
+
 #include "platform/standby_io.hpp"
 #include "platform/system.hpp"
 
@@ -31,9 +33,25 @@ constexpr int kArmed = 0xd3;
 // 0xd4 indicates a latched wake. Leave the loop on wake or protocol failure.
 constexpr int kBus = 0xd5;
 
+// RD4 uses a separate register from both standby and the timed power-off.
+constexpr uint8_t kShutdown = 0x14;
+constexpr int kAvailable = 0xd8;
+constexpr int kRegistered = 0xd9;
+constexpr int kShutdownPending = 0xda;
+constexpr int kCut = 0xdb;
+constexpr uint8_t kJoin = 0x61;
+constexpr uint8_t kConfirm = 0x62;
+constexpr uint8_t kRefuse = 0x63;
+constexpr uint8_t kDisarm = 0x64;
+constexpr uint32_t kCheckMs = 500;
+constexpr uint32_t kRenewMs = 2000;
+bool g_registered = false;
+bool g_probed = false;
+uint32_t g_checked = 0;
+uint32_t g_renewed = 0;
+
 int value(uint8_t reg, uint8_t arg = 0) {
-    const int reply = stm32_exchange(reg, arg);
-    return reply >= 0 && (reply & 0xff) == (reg & 0x7f) ? reply >> 8 : -1;
+    return stm32_value(reg, arg);
 }
 
 int command(uint8_t cmd) {
@@ -85,7 +103,7 @@ void wait_for_key(int minimum) {
         // Alt shortcuts on a stock controller can light the panel locally.
         if (uptime_ms() - last_check >= 1000) {
             last_check = uptime_ms();
-            if (!keep_dark(minimum)) {
+            if ((g_registered && shutdown_requested()) || !keep_dark(minimum)) {
                 return;
             }
         }
@@ -149,6 +167,53 @@ void wait_for_controller() {
 
 }  // namespace
 
+bool shutdown_enabled() {
+    return g_registered;
+}
+
+void answer_shutdown(bool ready) {
+    // The PMU can remove power before the reply. Never confirm twice
+    // without first observing another pending request.
+    for (unsigned i = 0; i < 3; ++i) {
+        const int reply = value(kShutdown | kWrite, ready ? kConfirm : kRefuse);
+        if (reply == (ready ? kCut : kRegistered) || value(kShutdown) != kShutdownPending) {
+            break;
+        }
+    }
+    if (ready) {
+        io::delay_ms(5000);  // Leave storage and bus idle if power is slow to fall.
+    }
+}
+
+bool shutdown_requested(bool wake) {
+    const uint32_t now = uptime_ms();
+    if (!wake && g_probed && now - g_checked < (g_registered ? kCheckMs : kRenewMs)) {
+        return false;
+    }
+    g_probed = true;
+    g_checked = now;
+    int state = value(kShutdown);
+    if (!g_registered && state >= kAvailable && state <= kShutdownPending) {
+        // A Pico-only reset can leave an armed GP9 and a stale request.
+        state = value(kShutdown | kWrite, kDisarm);
+        if (state != kAvailable) {
+            return false;
+        }
+    }
+    if (state == kAvailable ||
+        (state == kRegistered && (!g_registered || wake || now - g_renewed >= kRenewMs))) {
+        if (state == kAvailable) {
+            g_registered = false;
+        }
+        state = value(kShutdown | kWrite, kJoin);
+        if (state == kRegistered) {
+            g_renewed = now;
+            g_registered = true;
+        }
+    }
+    return g_registered && state == kShutdownPending;
+}
+
 void power_off() {
     // Stock 1.7 clamps a two-second request to six seconds. Even if the
     // reply is lost, the controller may be counting down. Keep the bus
@@ -157,13 +222,17 @@ void power_off() {
     io::delay_ms(7000);
 }
 
-bool run(Lights& resume) {
+bool run(Lights& resume, void (*before_sleep)(Lights&)) {
     const int lcd = value(kLcd);
     const int kbd = value(kKeyboard);
     if (lcd < 0 || kbd < 0) {
         return false;
     }
-    resume = {static_cast<uint8_t>(lcd < 16 ? 16 : lcd), static_cast<uint8_t>(kbd)};
+    resume = {static_cast<uint8_t>(lcd), static_cast<uint8_t>(kbd)};
+    if (before_sleep) {
+        before_sleep(resume);
+    }
+    resume.lcd = std::max<uint8_t>(resume.lcd, 16);
     const int minimum = darken();
     if (minimum >= 0) {
         io::panel(false);  // DISPOFF retains the ST7365P frame in GRAM

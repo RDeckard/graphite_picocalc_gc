@@ -9,30 +9,35 @@ class Storage;
 // Standby is only entered by the main loop, between application calls.
 namespace power {
 
+// BIOS register granularity. Zero is reserved for LCD blanking.
+constexpr uint8_t kLcdStep = 16;
+constexpr uint8_t kLcdMax = 240;
+constexpr uint8_t kKbdStep = 32;
+constexpr uint8_t kKbdMax = 224;
+
 struct Settings {
-    uint8_t lcd_level = 255;   // LCD backlight while awake (STM32 reg 0x05)
-    uint8_t kbd_level = 0;     // Keyboard backlight (STM32 reg 0x0A)
-    uint16_t apd_minutes = 5;  // Standby timeout; 0 = never
+    uint8_t lcd_level = 192;   // Same effective boot level as the old request for 200.
+    uint8_t kbd_level = 0;     // Session only, including ordinary wake.
+    uint16_t apd_minutes = 5;  // Standby timeout, 0 = never.
 };
 
 Settings& settings();
+void reset_keyboard_light();
+void light_display();
+void request_apply(const Settings& previous);
+void request_refresh();
 
-// Ask tick() to push the current levels to the hardware (settings
-// screen edits, post-load). Writes happen one per tick, paced.
-void request_apply();
-
-// Apply settings only on an idle bus. Wait for any pending key read
-// before taking exclusive control of the STM32 for standby.
-void tick();
+// Use the idle keyboard bus between frames. True asks the settings
+// screen to refresh its values after a shortcut handled by the BIOS.
+bool tick();
 void note_activity();
 bool standby_due();
 void suspend();
 
-// Persistence: /picocalc/settings.dat (magic PCS1). load() applies the
-// levels only when a valid file exists (a fresh unit keeps the STM32's
-// own boot defaults untouched). False = storage not ready, retry.
-bool save(const Storage& storage);
-bool load(const Storage& storage);
+// SD /picocalc/settings.dat (PCS1). Load only the LCD and idle timeout.
+// Flush on explicit exits, even before the normal settling interval.
+bool flush();
+bool load(const Storage& fs);
 
 }  // namespace power
 

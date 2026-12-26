@@ -230,6 +230,9 @@ EditorAction TextEditorWidget::on_key(const platform::KeyEvent& ev) {
                 set_status("Unsaved! F2 saves, ESC again discards");
                 return EditorAction::kConsumed;
             }
+            // A confirmed discard must no longer veto a later power-off.
+            buf_.mark_clean();
+            exit_armed_ = false;
             return EditorAction::kExit;
 
         case Key::kF1:

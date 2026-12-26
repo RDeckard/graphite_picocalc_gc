@@ -1,5 +1,6 @@
 #include "platform/keyboard.hpp"
 #include "platform/key_names.hpp"
+#include "platform/power.hpp"
 
 #include "hardware/i2c.h"
 #include "pico/time.h"
@@ -69,6 +70,9 @@ KeyEvent Keyboard::decode(uint8_t state, uint8_t code) {
         case kCodeAlt:
             ev.key = Key::kAlt;
             alt_held_ = pressed;
+            if (state == kStateReleased) {
+                power::request_refresh();  // No I2C inside the FIFO decoder.
+            }
             break;
         case kCodeShiftL:
         case kCodeShiftR:

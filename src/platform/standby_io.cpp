@@ -164,7 +164,8 @@ void release_pin() {
 }
 
 void wait_for_pin() {
-    const auto deadline = make_timeout_time_ms(30'000);
+    // Keep a usable margin for shutdown if GP9 remains low.
+    const auto deadline = make_timeout_time_ms(shutdown_enabled() ? 1000 : 30'000);
     const auto alarm = add_alarm_at(deadline, on_check, nullptr, false);
     if (alarm <= 0) {
         sleep_ms(200);  // No safety timer available. Check the register instead.

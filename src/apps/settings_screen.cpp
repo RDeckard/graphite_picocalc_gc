@@ -1,10 +1,10 @@
 #include "apps/settings_screen.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 
 #include "platform/power.hpp"
-#include "platform/storage.hpp"
 #include "gfx/font.hpp"
 #include "ui/chrome.hpp"
 #include "ui/screen_manager.hpp"
@@ -34,27 +34,32 @@ int apd_index(uint16_t minutes) {
     return 3;  // Unknown persisted value: treat as the 5 min default
 }
 
-// Backlights step in 16ths of full scale (0, 16, ..., 240, 255).
-uint8_t level_step(uint8_t level, int dir) {
-    int v = (level + 8) / 16 + dir;
-    v = v < 0 ? 0 : (v > 16 ? 16 : v);
-    return static_cast<uint8_t>(v == 16 ? 255 : v * 16);
-}
+namespace power = platform::power;
 
 }  // namespace
 
 void SettingsScreen::on_activate() {
+    power::request_refresh();
     invalidate_all();
 }
 
+void SettingsScreen::on_deactivate() {
+    if (!power::flush()) {
+        ui::set_notice("Settings not saved", false);
+    }
+}
+
 void SettingsScreen::adjust(int dir) {
-    auto& s = platform::power::settings();
+    auto& s = power::settings();
+    const auto previous = s;
     switch (selected_) {
         case kRowLcd:
-            s.lcd_level = level_step(s.lcd_level, dir);
+            s.lcd_level = static_cast<uint8_t>(std::clamp<int>(s.lcd_level + dir * power::kLcdStep,
+                                                               power::kLcdStep, power::kLcdMax));
             break;
         case kRowKbd:
-            s.kbd_level = level_step(s.kbd_level, dir);
+            s.kbd_level = static_cast<uint8_t>(
+                std::clamp<int>(s.kbd_level + dir * power::kKbdStep, 0, power::kKbdMax));
             break;
         case kRowApd: {
             int i = apd_index(s.apd_minutes) + dir;
@@ -65,8 +70,7 @@ void SettingsScreen::adjust(int dir) {
         default:
             break;
     }
-    platform::power::request_apply();
-    platform::power::save(platform::storage());
+    power::request_apply(previous);
     invalidate_all();
 }
 
@@ -112,8 +116,8 @@ void SettingsScreen::render(gfx::Framebuffer& fb) {
     const auto& s = platform::power::settings();
     const char* const labels[kNumRows] = {"LCD brightness", "Kbd backlight", "Auto standby"};
     char values[kNumRows][16];
-    std::snprintf(values[kRowLcd], sizeof(values[0]), "%d%%", s.lcd_level * 100 / 255);
-    std::snprintf(values[kRowKbd], sizeof(values[0]), "%d%%", s.kbd_level * 100 / 255);
+    std::snprintf(values[kRowLcd], sizeof(values[0]), "%d%%", s.lcd_level * 100 / power::kLcdMax);
+    std::snprintf(values[kRowKbd], sizeof(values[0]), "%d%%", s.kbd_level * 100 / power::kKbdMax);
     if (s.apd_minutes == 0) {
         std::snprintf(values[kRowApd], sizeof(values[0]), "OFF");
     } else {
@@ -135,6 +139,9 @@ void SettingsScreen::render(gfx::Framebuffer& fb) {
     font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 28, "Tap ON/OFF for standby.", kGrayLine);
     font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 44, "Tap ON/OFF again to resume.",
                      kGrayLine);
+
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 68, "SD saves LCD and timeout.", kGrayLine);
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 84, "Key light starts off.", kGrayLine);
 
     const char* const keys[6] = {"", "", "", "", "", ""};
     ui::draw_softkeys(fb, keys);

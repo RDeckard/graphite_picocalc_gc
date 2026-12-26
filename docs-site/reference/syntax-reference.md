@@ -73,7 +73,14 @@ to select the SYNTAX tab.
 - `Tap ON/OFF to resume.`
 - `Use settings to adjust`
 - `brightness and timeout.`
-- `Save work before shutdown.`
+- `Alt+, dims. Alt+. brightens.`
+- `SD saves LCD and timeout.`
+- `Alt+Space lights the keys.`
+- `Key light starts off and`
+- `resumes after standby.`
+- `F2 saves notes and scripts.`
+- `With RD4, unsaved edits can`
+- `cancel a shutdown.`
 - `Type poweroff at home`
 - `or hold ON/OFF.`
 

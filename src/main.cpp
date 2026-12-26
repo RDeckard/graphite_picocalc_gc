@@ -31,6 +31,7 @@
 #include "ui/input_line.hpp"  // kCapacity bounds the serial-injection buffer
 #include "ui/screen_manager.hpp"
 #include "ui/screenshot.hpp"
+#include "ui/text_editor_widget.hpp"
 #include "math/array.hpp"
 #include "math/functions.hpp"
 #include "math/lists.hpp"
@@ -41,6 +42,7 @@
 #include "apps/home_screen.hpp"
 #include "apps/notepad_screen.hpp"
 #include "apps/program_screen.hpp"
+#include "apps/settings_screen.hpp"
 
 // Build id from CMake (git short hash, "-dev" when the tree is dirty).
 #ifndef PICOCALC_BUILD_ID
@@ -55,6 +57,27 @@
 namespace {
 
 platform::InitStatus g_init_status;
+
+// All storage writes complete and close in the foreground. Only the
+// editor can hold a modified note or script across frames. Leave the
+// choice of name, destination and overwrite to its normal Save action.
+[[gnu::noinline, gnu::noclone]] bool handle_shutdown(ui::ScreenManager& mgr, bool wake) {
+    if (!platform::keyboard().bus_idle() || !platform::standby::shutdown_requested(wake)) {
+        return false;
+    }
+    const bool ready = !ui::text_editor().dirty();
+    if (ready) {
+        gfx::display_wait_idle();
+        // A missing SD card or a failed preference write must not
+        // strand the user in a shutdown loop.
+        platform::power::flush();
+    }
+    platform::standby::answer_shutdown(ready);
+    ui::set_notice(ready ? "Power off failed" : "F2: save first", false);
+    mgr.current()->invalidate_band(0, ui::kStatusBarH);
+    platform::power::note_activity();
+    return true;
+}
 
 // SD read/write self-test result (task 1.5 acceptance).
 enum class SdTest : std::uint8_t { kNoCard, kFailed, kOk };
@@ -501,8 +524,7 @@ int main() {
     bool matrices_loaded = math::matrices().load(platform::storage());
     // MatAns (last matrix result) — persisted like the named matrices.
     bool matans_loaded = math::load_ans(platform::storage());
-    // Device power settings (4D.19-20): brightness/APD; a missing file
-    // keeps the STM32's own boot defaults.
+    // A missing file keeps the visible LCD and dark keyboard from init().
     bool settings_loaded = platform::power::load(platform::storage());
     // The typed `diag` command pushes the diagnostics overlay (the old
     // global F6 toggle is gone — 2026-07-18 remap).
@@ -521,6 +543,7 @@ int main() {
 
     auto& mgr = ui::screen_manager();
     mgr.push(&apps::home_screen());
+    handle_shutdown(mgr, true);  // Declare this OS before accepting input.
 
     // RP2350 cold boot: the peripheral rail needs ~5-8 s to settle, so
     // the boot-time PSRAM/SD init can fail on a cold power-on (D14 —
@@ -576,6 +599,7 @@ int main() {
                 const bool present = platform::sd::card_present();
                 if (!present && g_init_status.storage) {
                     platform::storage().on_card_removed();
+                    settings_loaded = false;
                     g_init_status.storage = false;
                     g_sd_test = SdTest::kNoCard;
                     printf("sd: card removed at %lu ms\n", static_cast<unsigned long>(now));
@@ -588,7 +612,7 @@ int main() {
             }
         }
 
-        if (!psram_healthy || !sd_healthy) {
+        if (!psram_healthy || !sd_healthy || !settings_loaded) {
             const uint32_t now = platform::uptime_ms();
             const uint32_t gap = now < kRetryFastWindowMs ? kRetryFastGapMs : kRetrySlowGapMs;
             if (now - late_init_last_ms >= gap) {
@@ -847,7 +871,10 @@ int main() {
             dirty = true;
         }
 
-        platform::power::tick();
+        if (platform::power::tick() && mgr.current() == &apps::settings_screen()) {
+            mgr.current()->invalidate_all();
+            dirty = true;
+        }
 
         // Drain every queued key before rendering: while a render is in
         // flight the STM32 FIFO keeps buffering held-key repeats, and
@@ -1000,10 +1027,17 @@ int main() {
                 break;  // poll() completed the Enter read. Leave the bus idle.
             }
         }
-        if (request == PowerRequest::kPowerOff) {
+        if (handle_shutdown(mgr, false)) {
+            dirty = true;
+        } else if (request == PowerRequest::kPowerOff && ui::text_editor().dirty()) {
+            ui::set_notice("F2: save first", false);
+            mgr.current()->invalidate_band(0, ui::kStatusBarH);
+            dirty = true;
+        } else if (request == PowerRequest::kPowerOff) {
             ui::set_notice("Powering off...", true);
             mgr.render_frame();
             gfx::display_wait_idle();
+            platform::power::flush();
             platform::standby::power_off();
             ui::set_notice("Power off failed", false);
             apps::home_screen().invalidate_band(0, ui::kStatusBarH);
@@ -1011,6 +1045,7 @@ int main() {
         } else if (request == PowerRequest::kStandby || platform::power::standby_due()) {
             gfx::display_wait_idle();
             platform::power::suspend();
+            handle_shutdown(mgr, true);
             dirty = true;
         }
         if (dirty) {

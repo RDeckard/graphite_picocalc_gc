@@ -21,7 +21,7 @@ pico_sdk_init()
 
 # ---- Board target detection ----
 # Pass -DPICO_BOARD=pico (default) or -DPICO_BOARD=pico2 to CMake.
-if(PICO_BOARD STREQUAL "pico2")
+if(PICO_BOARD STREQUAL "pico2" OR PICO_BOARD STREQUAL "pico2_w")
     add_compile_definitions(PICOCALC_PICO2=1)
     message(STATUS "Building for PicoCalc with Pico 2 H (RP2350)")
 else()

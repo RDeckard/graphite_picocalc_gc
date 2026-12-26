@@ -63,6 +63,8 @@ public:
     bool mounted() const { return mounted_; }
 
     bool file_exists(const char* path) const;
+    // True only for a confirmed absent file, never for a failed SD read.
+    bool missing(const char* path) const;
     // File size in bytes, or -1 if missing/unopenable. Used to read the
     // tail of an append-only log (history.txt) rather than its head.
     long file_size(const char* path) const;
@@ -73,6 +75,9 @@ public:
     // bytes read, or -1 on error.
     int read_file_range(const char* path, size_t offset, uint8_t* buf, size_t max_len) const;
     bool write_file(const char* path, const uint8_t* buf, size_t len) const;
+    // Update a fixed-sized record without truncating it or freeing its
+    // clusters on every change. Refuse to overwrite a larger format.
+    bool write_record(const char* path, const uint8_t* buf, size_t len) const;
     bool append_file(const char* path, const uint8_t* buf, size_t len) const;
     bool delete_file(const char* path) const;
 

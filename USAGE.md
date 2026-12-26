@@ -21,8 +21,20 @@ the calculator. The screen may stay faintly lit with the stock controller.
 
 Type `settings` on the home screen and press ENTER. Select **Auto standby**
 and use LEFT or RIGHT to set the idle timeout or choose **OFF**.
+Use the same arrows for **LCD brightness** and **Kbd backlight**.
+With BIOS RD4, press `Alt+,` to dim the screen, `Alt+.` to brighten it
+and `Alt+Space` to cycle the keyboard light.
+
+Graphite saves the last visible LCD level and timeout on the SD card in
+`/picocalc/settings.dat`. Give the change a few seconds to settle before
+resetting the Pico. Leaving Settings or entering standby saves sooner.
+Without a writable card, changes last for this session. The keyboard light
+starts off on every boot. Waking from standby restores both lights.
 
 Save notes and scripts with `F2` before holding ON/OFF to shut down.
+With BIOS RD4, Graphite can cancel shutdown while a note or script has unsaved
+changes. Return to that editor, save with `F2` or press ESC twice to discard,
+then try again. Older controllers can cut power immediately.
 The home commands `standby` and `poweroff` require the keypad.
 
 ## A note on modifier keys

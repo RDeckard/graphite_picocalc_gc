@@ -40,6 +40,10 @@ bool Storage::file_exists(const char* path) const {
     return f_stat(path, &info) == FR_OK && !(info.fattrib & AM_DIR);
 }
 
+bool Storage::missing(const char* path) const {
+    return mounted_ && f_stat(path, nullptr) == FR_NO_FILE;
+}
+
 long Storage::file_size(const char* path) const {
     if (!mounted_) {
         return -1;
@@ -83,32 +87,36 @@ int Storage::read_file_range(const char* path, size_t offset, uint8_t* buf, size
     return rc == FR_OK ? static_cast<int>(read) : -1;
 }
 
-bool Storage::write_file(const char* path, const uint8_t* buf, size_t len) const {
-    if (!mounted_) {
+namespace {
+
+bool write_bytes(const char* path, const uint8_t* buf, size_t len, BYTE mode) {
+    FIL f;
+    if (f_open(&f, path, FA_WRITE | mode) != FR_OK) {
         return false;
     }
-    FIL f;
-    if (f_open(&f, path, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) {
+    if (mode == FA_OPEN_ALWAYS && f_size(&f) > len) {
+        f_close(&f);
         return false;
     }
     UINT written = 0;
     const FRESULT rc = f_write(&f, buf, len, &written);
-    f_close(&f);
-    return rc == FR_OK && written == len;
+    // FatFs may first report a failed directory/data flush at close.
+    const FRESULT closed = f_close(&f);
+    return rc == FR_OK && written == len && closed == FR_OK;
+}
+
+}  // namespace
+
+bool Storage::write_file(const char* path, const uint8_t* buf, size_t len) const {
+    return mounted_ && write_bytes(path, buf, len, FA_CREATE_ALWAYS);
+}
+
+bool Storage::write_record(const char* path, const uint8_t* buf, size_t len) const {
+    return mounted_ && write_bytes(path, buf, len, FA_OPEN_ALWAYS);
 }
 
 bool Storage::append_file(const char* path, const uint8_t* buf, size_t len) const {
-    if (!mounted_) {
-        return false;
-    }
-    FIL f;
-    if (f_open(&f, path, FA_WRITE | FA_OPEN_APPEND) != FR_OK) {
-        return false;
-    }
-    UINT written = 0;
-    const FRESULT rc = f_write(&f, buf, len, &written);
-    f_close(&f);
-    return rc == FR_OK && written == len;
+    return mounted_ && write_bytes(path, buf, len, FA_OPEN_APPEND);
 }
 
 bool Storage::delete_file(const char* path) const {

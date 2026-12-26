@@ -11,7 +11,14 @@ struct Lights {
 
 // Run on core 0 between frames, with the keyboard bus and display idle.
 // A false result asks the caller to retry light restoration.
-bool run(Lights& resume);
+// Optional callback receives the real levels before either light is
+// blanked and may substitute any edits still in the paced write queue.
+bool run(Lights& resume, void (*before_sleep)(Lights&) = nullptr);
+
+// Core 0 only, when the keyboard bus is idle. Force a fresh check on wake.
+bool shutdown_enabled();
+bool shutdown_requested(bool wake = false);
+void answer_shutdown(bool ready);
 
 // Request shutdown once. A return means power is still present.
 void power_off();
