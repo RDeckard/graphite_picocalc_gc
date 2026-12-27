@@ -4,8 +4,6 @@
 
 namespace platform {
 
-class Storage;
-
 // Standby is only entered by the main loop, between application calls.
 namespace power {
 
@@ -34,10 +32,12 @@ void note_activity();
 bool standby_due();
 void suspend();
 
-// SD /picocalc/settings.dat (PCS1). Load only the LCD and idle timeout.
+// Internal flash stores LCD and idle timeout. Key lighting is session-only.
 // Flush on explicit exits, even before the normal settling interval.
+// A failed mode write can be retried on standby, shutdown or reboot.
+void retry_on_exit(bool (*retry)());
 bool flush();
-bool load(const Storage& fs);
+bool load();
 
 }  // namespace power
 

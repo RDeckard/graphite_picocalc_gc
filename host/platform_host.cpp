@@ -159,7 +159,7 @@ bool flush() {
     return true;
 }
 
-bool load(const Storage& /*storage*/) {
+bool load() {
     return false;
 }
 

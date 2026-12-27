@@ -29,6 +29,7 @@
 //     would mean a malformed app.txt could read or write anywhere the
 //     user can.
 
+#include <cerrno>
 #include <sys/stat.h>
 
 #include <algorithm>
@@ -133,6 +134,12 @@ bool Storage::file_exists(const char* path) const {
     }
     struct stat st{};
     return ::stat(p.c_str(), &st) == 0 && S_ISREG(st.st_mode);
+}
+
+bool Storage::missing(const char* path) const {
+    const std::string p = real_path(path);
+    struct stat st{};
+    return mounted_ && !p.empty() && ::stat(p.c_str(), &st) < 0 && errno == ENOENT;
 }
 
 long Storage::file_size(const char* path) const {

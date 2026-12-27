@@ -5,6 +5,10 @@
 
 #include "platform/io_scratch.hpp"
 #include "platform/storage.hpp"
+#if !PICOCALC_HOST
+#include "platform/flash_store.hpp"
+#include "platform/power.hpp"
+#endif
 #include "math/lists.hpp"
 #include "math/named_lists.hpp"
 #include "graph/graph_state.hpp"
@@ -105,6 +109,96 @@ bool validate_state(GraphState& s) {
 
 }  // namespace
 
+#if !PICOCALC_HOST
+namespace {
+using platform::flash::Preference;
+
+struct Modes {
+    uint8_t version = 1;
+    uint8_t mode = static_cast<uint8_t>(Mode::kFunction);
+    uint8_t angle = static_cast<uint8_t>(math::AngleMode::kRadians);
+    uint8_t display = static_cast<uint8_t>(math::DisplayMode::kFloat);
+    uint8_t number = static_cast<uint8_t>(math::NumberMode::kReal);
+    uint8_t digits = 2;
+    uint8_t style = 0;
+    uint8_t labels = 1;
+
+    bool valid() const {
+        return version == 1 && static_cast<Mode>(mode) <= Mode::kSeq &&
+               static_cast<math::AngleMode>(angle) <= math::AngleMode::kDegrees &&
+               static_cast<math::DisplayMode>(display) <= math::DisplayMode::kEng &&
+               static_cast<math::NumberMode>(number) <= math::NumberMode::kPolar && digits <= 9 &&
+               style <= 1 && labels <= 1;
+    }
+
+    void apply(GraphState& s) const {
+        s.mode = static_cast<Mode>(mode);
+        s.angle = static_cast<math::AngleMode>(angle);
+        s.display = static_cast<math::DisplayMode>(display);
+        s.number = static_cast<math::NumberMode>(number);
+        s.fix_digits = digits;
+        s.seq_style = style;
+        s.axis_labels = labels != 0;
+    }
+};
+static_assert(sizeof(Modes) == 8);
+
+Modes current(const GraphState& s) {
+    return {1,
+            static_cast<uint8_t>(s.mode),
+            static_cast<uint8_t>(s.angle),
+            static_cast<uint8_t>(s.display),
+            static_cast<uint8_t>(s.number),
+            static_cast<uint8_t>(s.fix_digits),
+            s.seq_style,
+            static_cast<uint8_t>(s.axis_labels)};
+}
+
+Modes saved_modes{};
+bool dirty = false;
+}  // namespace
+
+void load_modes() {
+    Modes value{};
+    if (!dirty && platform::flash::get(Preference::kMode, &value, sizeof(value)) == sizeof(value) &&
+        value.valid()) {
+        value.apply(state());
+        saved_modes = value;
+    }
+}
+
+namespace {
+bool flush_modes() {
+    if (!dirty) {
+        return true;
+    }
+    const auto value = current(state());
+    Modes check{};
+    if (value.valid() && platform::flash::set(Preference::kMode, &value, sizeof(value)) &&
+        platform::flash::get(Preference::kMode, &check, sizeof(check)) == sizeof(check) &&
+        std::memcmp(&check, &value, sizeof(value)) == 0) {
+        saved_modes = value;
+        dirty = false;
+    }
+    return !dirty;
+}
+
+}  // namespace
+
+bool store_modes() {
+    const auto value = current(state());
+    if (!dirty && std::memcmp(&saved_modes, &value, sizeof(value)) == 0) {
+        return true;
+    }
+    dirty = true;
+    if (!flush_modes()) {
+        platform::power::retry_on_exit(flush_modes);
+        return false;
+    }
+    return true;
+}
+#endif
+
 bool GraphState::save(platform::Storage& storage) const {
     if (!storage.mounted()) {
         return false;
@@ -112,6 +206,10 @@ bool GraphState::save(platform::Storage& storage) const {
     std::memcpy(g_image.magic, kMagic, sizeof(kMagic));
     g_image.size = sizeof(GraphState);
     g_image.state = *this;
+#if !PICOCALC_HOST
+    // Keep PCG6 readable without exporting personal preferences to the SD.
+    Modes{}.apply(g_image.state);
+#endif
     return storage.write_file(kPath, reinterpret_cast<const uint8_t*>(&g_image), sizeof(g_image));
 }
 
@@ -125,6 +223,9 @@ bool GraphState::load(platform::Storage& storage) {
         g_image.size != sizeof(GraphState)) {
         return false;
     }
+#if !PICOCALC_HOST
+    current(*this).apply(g_image.state);
+#endif
     if (!validate_state(g_image.state)) {
         return false;
     }

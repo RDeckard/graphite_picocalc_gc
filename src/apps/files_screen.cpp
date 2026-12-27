@@ -517,7 +517,8 @@ bool FileBrowserScreen::on_key(const platform::KeyEvent& ev) {
 }
 
 const char* FileBrowserScreen::status_title(char* buf, std::size_t cap) const {
-    std::snprintf(buf, cap, "%s %s", mode_ == FileBrowserMode::kPick ? "OPEN" : "FILES", cur_dir_);
+    std::snprintf(buf, cap, "%s %s %s", mode_ == FileBrowserMode::kPick ? "OPEN" : "FILES",
+                  platform::storage().internal() ? "FLASH" : "SD", cur_dir_);
     return buf;
 }
 
@@ -528,7 +529,10 @@ void FileBrowserScreen::render(gfx::Framebuffer& fb) {
     fb.clear(kBlack);
 
     if (count_ < 0) {
-        font.draw_string(fb, 8, kTopY, platform::storage().mounted() ? "read error" : "no SD card",
+        font.draw_string(fb, 8, kTopY,
+                         platform::storage().mounted()    ? "read error"
+                         : platform::storage().internal() ? "flash unavailable"
+                                                          : "no SD card",
                          kRed);
     } else if (count_ == 0) {
         font.draw_string(fb, 8, kTopY, ext_filter_ != nullptr ? "(no matching files)" : "(empty)",

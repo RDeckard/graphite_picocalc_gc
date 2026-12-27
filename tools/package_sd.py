@@ -74,8 +74,9 @@ if __name__ == '__main__':
         # Keep the same ID across versions. A new storage format needs a new ABI.
         payload = b''.join(raw[i+32:i+288] for i in range(0, len(raw), 512))
         require(a.release.encode('ascii') in payload, 'version missing from firmware')
-        layout = ()
-        result = declare(raw, model, '2658803c-9937-4ad5-8810-fa6834b52804', 'Graphite', a.release,
+        require(b"GRAPHFS1" in payload, "firmware lacks internal storage")
+        layout = (0x100000 if model == 1 else 0x128000, LIMIT[model], 1)
+        result = declare(raw, model, '2658803c-9937-4ad5-8810-fa6834b52805', 'Graphite', a.release,
                          *layout, description='Calculator')
     except ValueError as e:
         p.error(str(e))

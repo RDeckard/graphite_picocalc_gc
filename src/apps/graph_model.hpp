@@ -22,11 +22,12 @@ platform::Color function_color(int index);
 // inequality shading, Shade(lower,upper) — recedes behind the curve.
 platform::Color function_color_dim(int index);
 
-// SD persistence (task 2.23): unified /picocalc/graphstate.dat, with
+// Workspace persistence: unified /picocalc/graphstate.dat, with
 // one-time migration from Phase 1's yfuncs.txt/window.dat on load.
 // save_functions/save_window are legacy names for the same full save.
 void load_graph_state();
 void save_graph_state();
+void save_modes();
 void save_functions();
 void save_window();
 

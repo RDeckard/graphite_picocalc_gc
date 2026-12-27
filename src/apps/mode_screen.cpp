@@ -37,7 +37,7 @@ void ModeScreen::adjust(int dir) const {
                                      ? math::AngleMode::kDegrees
                                      : math::AngleMode::kRadians);
             graph::state().angle = math::angle_mode();
-            save_graph_state();
+            save_modes();
             break;
         case kRowDisplay: {
             int m = static_cast<int>(math::display_mode()) + dir;
@@ -45,25 +45,25 @@ void ModeScreen::adjust(int dir) const {
             m = (m % count + count) % count;
             math::set_display_mode(static_cast<math::DisplayMode>(m));
             graph::state().display = math::display_mode();
-            save_graph_state();
+            save_modes();
             break;
         }
         case kRowFixDigits:
             math::set_fix_digits(math::fix_digits() + dir);
             graph::state().fix_digits = math::fix_digits();
-            save_graph_state();
+            save_modes();
             break;
         case kRowGraphMode: {
             constexpr int kModeCount = 4;  // Function, Parametric, Polar, Seq
             int m = static_cast<int>(graph::state().mode) + dir;
             m = (m % kModeCount + kModeCount) % kModeCount;
             graph::state().mode = static_cast<graph::Mode>(m);
-            save_graph_state();
+            save_modes();
             break;
         }
         case kRowSeqPlot:
             graph::state().seq_style = graph::state().seq_style == 0 ? 1 : 0;
-            save_graph_state();
+            save_modes();
             break;
         case kRowNumber: {
             constexpr int kCount = 3;  // REAL, RECTANGULAR, POLAR
@@ -71,7 +71,7 @@ void ModeScreen::adjust(int dir) const {
             m = (m % kCount + kCount) % kCount;
             math::set_number_mode(static_cast<math::NumberMode>(m));
             graph::state().number = math::number_mode();
-            save_graph_state();
+            save_modes();
             break;
         }
         default:

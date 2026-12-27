@@ -4,6 +4,7 @@
 #include <cstring>
 
 #if !PICOCALC_HOST
+#include "platform/flash_device.hpp"
 #include "platform/standby.hpp"
 #include "hardware/sync.h"
 #include "pico/multicore.h"
@@ -84,6 +85,42 @@ void drain_acks() {
 // not the FIFO handshake, was the 2026-07-10 "stall on frame 1"; see the
 // D10 decision addendum + the 2026-07-25 worklog.
 #if !PICOCALC_HOST
+// Core 1 already uses the FIFO for display jobs. Drain the DMA and send a
+// reserved non-pointer instead of installing a competing lockout IRQ handler.
+namespace {
+volatile uint32_t parked = 0;
+
+void __no_inline_not_in_flash_func(park_for_flash)() {
+    const uint32_t irq = save_and_disable_interrupts();
+    __dmb();
+    parked = 1;
+    while (parked == 1) {
+        __asm volatile("nop");
+    }
+    __dmb();
+    parked = 0;
+    restore_interrupts(irq);
+}
+
+void guard_flash(bool pause) {
+    if (pause) {
+        display_wait_idle();
+        multicore_fifo_push_blocking(1);
+        while (parked != 1) {
+            tight_loop_contents();
+        }
+        __dmb();
+    } else {
+        __dmb();
+        parked = 2;
+        while (parked != 0) {
+            tight_loop_contents();
+        }
+    }
+}
+
+}  // namespace
+
 void __not_in_flash_func(display_service_main)() {
     while (true) {
         // The inter-core FIFO is a 32-bit mailbox; passing the job
@@ -92,6 +129,10 @@ void __not_in_flash_func(display_service_main)() {
         __dmb();
         if (raw == 0) {
             platform::standby::park_display();
+            continue;
+        }
+        if (raw == 1) {
+            park_for_flash();
             continue;
         }
         auto* job = reinterpret_cast<PushJob*>(raw);  // NOLINT(performance-no-int-to-ptr)
@@ -108,6 +149,7 @@ void start_display_service() {
     // second call a no-op.
     if (!service_running) {
         multicore_launch_core1(display_service_main);
+        platform::flash::device::set_display_guard(guard_flash);
         service_running = true;
     }
 }

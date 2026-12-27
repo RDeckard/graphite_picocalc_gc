@@ -34,7 +34,7 @@
 #include "apps/const_screen.hpp"
 #include "apps/dist_screen.hpp"
 #include "apps/files_screen.hpp"
-#include "apps/graph_model.hpp"  // save_graph_state() for the `mode` command
+#include "apps/graph_model.hpp"  // save_modes() for the `mode` command
 #include "apps/graph_screen.hpp"
 #include "apps/help_screen.hpp"
 #include "apps/infer_screen.hpp"
@@ -724,7 +724,7 @@ bool HomeScreen::handle_mode_command(const char* arg) {
         graph::state().number = math::number_mode();
         graph::state().display = math::display_mode();
         graph::state().fix_digits = math::fix_digits();
-        save_graph_state();
+        save_modes();
     }
 
     char modes[32];

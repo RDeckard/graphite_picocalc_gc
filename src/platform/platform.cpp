@@ -43,7 +43,7 @@ InitStatus init() {
     status.psram = skip_psram_this_boot() ? false : psram().init();
 
     boot_stage(BootStage::kStorage);
-    status.storage = storage().init();
+    status.storage = sd_storage().init();
 
     return status;
 }

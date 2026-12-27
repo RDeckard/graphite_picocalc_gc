@@ -78,7 +78,7 @@ constexpr FnDescriptor kCatalog[] = {
     {"identity", "identity(n)", "n x n identity", nullptr, 1},
     {"augment", "augment([A],[B])", "Concat columns", nullptr, 2},
     {"dim", "dim([A])", "{rows, cols} list", nullptr, 1},
-    {"eigenvals", "eigenvals([A])", "Real eigenvalues", nullptr, 1},
+    {"eigenvals", "eigenvals([A])", "Eigenvalues", nullptr, 1},
     {"eig", "eig([A])", "Eigenvalues (alias)", nullptr, 1},
     {"eigenvec", "eigenvec([A])", "Eigenvector columns", nullptr, 1},
     // Numeric solver (Phase 4A): solve_expr intercepts; bare `solve`

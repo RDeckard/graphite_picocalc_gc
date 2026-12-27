@@ -121,7 +121,15 @@ bool read_csd_sectors() {
 }  // namespace
 
 bool card_present() {
-    // DET pin: low = card inserted (switch to GND), pulled up otherwise.
+    // Storage chooses the workspace before FatFs calls disk_initialize().
+    // Enable and settle the active-low detect input before the first sample.
+    static bool configured = false;
+    if (!configured) {
+        gpio_init(kPinDet);  // SIO input before enabling the pull-up.
+        gpio_pull_up(kPinDet);
+        busy_wait_us_32(50);
+        configured = true;
+    }
     return !gpio_get(kPinDet);
 }
 
@@ -131,9 +139,6 @@ bool init() {
     gpio_init(kPinCs);
     gpio_set_dir(kPinCs, GPIO_OUT);
     gpio_put(kPinCs, true);
-    gpio_init(kPinDet);
-    gpio_set_dir(kPinDet, GPIO_IN);
-    gpio_pull_up(kPinDet);
 
     spi_init(kSpi, kInitBaud);
     gpio_set_function(kPinSck, GPIO_FUNC_SPI);

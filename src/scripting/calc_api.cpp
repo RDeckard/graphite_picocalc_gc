@@ -175,9 +175,10 @@ constexpr std::size_t kEigenStackNeed = 1350;
 //   list_files("/") (worst file op)         2,543         2,612     <= 1,059
 //   stat_stddev(1) (400 elements)           2,783      <= 2,612     <= 1,299
 //
-// Each threshold adds ~400 B margin above worst-case observed consumption.
-constexpr std::size_t kFileStackNeed = 1450;
-constexpr std::size_t kPersistStackNeed = 1000;
+// LittleFS can compact metadata during a write. The simulated Pico 1
+// used up to 1,272 B below the guard. Leave space for the ROM and IRQs,
+// including when eval commits variables or arrays.
+constexpr std::size_t kStorageStackNeed = 1800;
 constexpr std::size_t kStatStackNeed = 1700;
 
 // True when the path is safe to enter. No hook installed means yes: the host
@@ -289,7 +290,7 @@ CalcStatus eval_impl(const char* expr, CalcKind* kind, double* re, double* im, c
         *err = "Empty expression";
         return kCalcFailed;
     }
-    if (!stack_room(kEvalStackNeed)) {
+    if (!stack_room(kStorageStackNeed)) {
         *err = "Not enough stack for eval";
         return kCalcFailed;
     }
@@ -419,7 +420,7 @@ CalcStatus eval_impl(const char* expr, CalcKind* kind, double* re, double* im, c
 }
 
 CalcStatus store_impl(const char* name, double re, double im, const char** err) {
-    if (!stack_room(kPersistStackNeed)) {
+    if (!stack_room(kStorageStackNeed)) {
         *err = "Not enough stack for store";
         return kCalcFailed;
     }
@@ -639,7 +640,7 @@ int graph_slot(int one_based, const char** err) {
 }
 
 CalcStatus plot_impl(const char* expr, int* slot, const char** err) {
-    if (!stack_room(kPersistStackNeed)) {
+    if (!stack_room(kStorageStackNeed)) {
         *err = "Not enough stack for plot";
         return kCalcFailed;
     }
@@ -682,7 +683,7 @@ CalcStatus plot_impl(const char* expr, int* slot, const char** err) {
 }
 
 CalcStatus window_impl(double x_min, double x_max, double y_min, double y_max, const char** err) {
-    if (!stack_room(kPersistStackNeed)) {
+    if (!stack_room(kStorageStackNeed)) {
         *err = "Not enough stack for window";
         return kCalcFailed;
     }
@@ -1274,7 +1275,7 @@ void calc_api_set_file_ops(const CalcFileOps* ops) {
 }
 
 CalcStatus calc_api_file_size(const char* path, long* out, const char** err) {
-    if (!stack_room(kFileStackNeed)) {
+    if (!stack_room(kStorageStackNeed)) {
         *err = "Not enough stack for file_size";
         return kCalcFailed;
     }
@@ -1293,7 +1294,7 @@ CalcStatus calc_api_file_size(const char* path, long* out, const char** err) {
 
 CalcStatus calc_api_file_read(const char* path, long offset, char* buf, int len, int* got,
                               const char** err) {
-    if (!stack_room(kFileStackNeed)) {
+    if (!stack_room(kStorageStackNeed)) {
         *err = "Not enough stack for file_read";
         return kCalcFailed;
     }
@@ -1330,7 +1331,7 @@ CalcStatus calc_api_capture_esc(int on, int* prev, const char** err) {
 CalcStatus calc_api_list_dir(const char* path, int skip, int max, CalcDirEntry* out, int* out_count,
                              const char** err) {
     *out_count = 0;
-    if (!stack_room(kFileStackNeed)) {
+    if (!stack_room(kStorageStackNeed)) {
         *err = "Not enough stack for list_dir";
         return kCalcFailed;
     }
@@ -1357,7 +1358,7 @@ CalcStatus calc_api_list_dir(const char* path, int skip, int max, CalcDirEntry* 
 
 CalcStatus calc_api_file_write(const char* path, const char* buf, int len, int append,
                                const char** err) {
-    if (!stack_room(kFileStackNeed)) {
+    if (!stack_room(kStorageStackNeed)) {
         *err = "Not enough stack for file_write";
         return kCalcFailed;
     }
@@ -1377,7 +1378,7 @@ CalcStatus calc_api_file_exists(const char* path, int* exists, const char** err)
     if (exists != nullptr) {
         *exists = 0;
     }
-    if (!stack_room(kFileStackNeed)) {
+    if (!stack_room(kStorageStackNeed)) {
         if (err != nullptr) {
             *err = "Not enough stack for file_exists";
         }

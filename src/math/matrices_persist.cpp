@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "platform/chunk_writer.hpp"
 #include "platform/io_scratch.hpp"
 #include "platform/storage.hpp"
 #include "math/matrix.hpp"
@@ -58,7 +59,8 @@ bool save_matrix_file(const platform::Storage& storage, const Array& m, const ch
     h.dtype = static_cast<uint8_t>(m.dtype());
     h.rows = static_cast<uint16_t>(m.dim(0));
     h.cols = static_cast<uint16_t>(m.dim(1));
-    if (!storage.write_file(path, reinterpret_cast<const uint8_t*>(&h), sizeof(h))) {
+    platform::ChunkWriter writer(storage, path);
+    if (!writer.write(reinterpret_cast<const uint8_t*>(&h), sizeof(h))) {
         return false;
     }
     const int n = m.size();
@@ -67,22 +69,22 @@ bool save_matrix_file(const platform::Storage& storage, const Array& m, const ch
         for (int at = 0; at < n; at += kChunkComplex) {
             const int cnt = n - at < kChunkComplex ? n - at : kChunkComplex;
             m.read_range_c(at, cnt, cbuf);
-            if (!storage.append_file(path, reinterpret_cast<const uint8_t*>(cbuf),
-                                     static_cast<size_t>(cnt) * sizeof(Complex))) {
+            if (!writer.write(reinterpret_cast<const uint8_t*>(cbuf),
+                              static_cast<size_t>(cnt) * sizeof(Complex))) {
                 return false;
             }
         }
-        return true;
+        return writer.commit();
     }
     for (int at = 0; at < n; at += kChunkElements) {
         const int cnt = n - at < kChunkElements ? n - at : kChunkElements;
         m.read_range(at, cnt, g_chunk);
-        if (!storage.append_file(path, reinterpret_cast<const uint8_t*>(g_chunk),
-                                 static_cast<size_t>(cnt) * sizeof(calc_t))) {
+        if (!writer.write(reinterpret_cast<const uint8_t*>(g_chunk),
+                          static_cast<size_t>(cnt) * sizeof(calc_t))) {
             return false;
         }
     }
-    return true;
+    return writer.commit();
 }
 
 // Mirrors lists_persist.cpp's load_list() contract: true if this

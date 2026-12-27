@@ -220,7 +220,7 @@ int main(int argc, char** argv) {
     (void)math::named_lists().load(platform::storage());
     (void)math::matrices().load(platform::storage());
     (void)math::load_ans(platform::storage());
-    (void)platform::power::load(platform::storage());
+    (void)platform::power::load();
 
     register_builtin_apps();
     // Tier 2: a directory under <root>/apps/ with an app.txt is a launcher

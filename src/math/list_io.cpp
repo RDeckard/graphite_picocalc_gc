@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstring>
 
+#include "platform/chunk_writer.hpp"
 #include "platform/io_scratch.hpp"
 #include "platform/storage.hpp"
 
@@ -40,7 +41,8 @@ bool save_pcl2_list(const platform::Storage& storage, const char* path, const Ar
     std::memcpy(h.magic, kMagic, sizeof(kMagic));
     h.dtype = static_cast<uint8_t>(lst.dtype());
     h.count = static_cast<uint32_t>(lst.size());
-    if (!storage.write_file(path, reinterpret_cast<const uint8_t*>(&h), sizeof(h))) {
+    platform::ChunkWriter writer(storage, path);
+    if (!writer.write(reinterpret_cast<const uint8_t*>(&h), sizeof(h))) {
         return false;
     }
     const int n = lst.size();
@@ -49,22 +51,22 @@ bool save_pcl2_list(const platform::Storage& storage, const char* path, const Ar
         for (int at = 0; at < n; at += kChunkComplex) {
             const int m = n - at < kChunkComplex ? n - at : kChunkComplex;
             lst.read_range_c(at, m, cbuf);
-            if (!storage.append_file(path, reinterpret_cast<const uint8_t*>(cbuf),
-                                     static_cast<size_t>(m) * sizeof(Complex))) {
+            if (!writer.write(reinterpret_cast<const uint8_t*>(cbuf),
+                              static_cast<size_t>(m) * sizeof(Complex))) {
                 return false;
             }
         }
-        return true;
+        return writer.commit();
     }
     for (int at = 0; at < n; at += kChunkElements) {
         const int m = n - at < kChunkElements ? n - at : kChunkElements;
         lst.read_range(at, m, g_chunk);
-        if (!storage.append_file(path, reinterpret_cast<const uint8_t*>(g_chunk),
-                                 static_cast<size_t>(m) * sizeof(calc_t))) {
+        if (!writer.write(reinterpret_cast<const uint8_t*>(g_chunk),
+                          static_cast<size_t>(m) * sizeof(calc_t))) {
             return false;
         }
     }
-    return true;
+    return writer.commit();
 }
 
 bool load_pcl2_list(const platform::Storage& storage, const char* path, Array& lst) {

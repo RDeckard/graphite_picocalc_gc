@@ -1,19 +1,18 @@
 #include "platform/power.hpp"
 
-#include <algorithm>
 #include <cstdint>
 #include <cstring>
 
+#include "platform/flash_store.hpp"
 #include "platform/keyboard.hpp"
 #include "platform/standby.hpp"
-#include "platform/storage.hpp"
 #include "platform/system.hpp"
 
 namespace platform::power {
 
 namespace {
 
-constexpr const char* kPath = "/picocalc/settings.dat";
+constexpr auto kPower = flash::Preference::kPower;
 constexpr char kMagic[4] = {'P', 'C', 'S', '1'};
 
 struct Image {
@@ -34,6 +33,14 @@ bool g_loaded = false;
 bool g_refresh = false;
 bool g_visible = false;
 bool g_save_failed = false;
+bool (*g_retry)() = nullptr;
+
+bool finish_saves() {
+    if (g_retry && g_retry()) {
+        g_retry = nullptr;
+    }
+    return !g_retry;
+}
 
 // Only touch the register that changed. Reapplying both would cancel a
 // brightness shortcut handled locally by the BIOS on the other light.
@@ -47,18 +54,17 @@ constexpr uint32_t kSettleMs = 800;
 constexpr uint32_t kRetryMs = 5'000;
 
 bool changed() {
-    // A failed readback leaves the actual card contents unknown, even
+    // A failed readback leaves the actual flash contents unknown, even
     // when the next edit returns to the last verified setting.
     return g_save_failed || g_settings.lcd_level != g_saved.lcd_level ||
            g_settings.apd_minutes != g_saved.apd_minutes;
 }
 
 bool store() {
-    const auto& fs = storage();
     if (!changed()) {
         return true;
     }
-    if (!g_loaded || !fs.mounted()) {
+    if (!g_loaded || !flash::ready()) {
         return false;
     }
     Image img{};
@@ -66,9 +72,8 @@ bool store() {
     img.lcd_level = g_settings.lcd_level;
     img.apd_minutes = g_settings.apd_minutes;
     Image check{};
-    if (!fs.write_record(kPath, reinterpret_cast<const uint8_t*>(&img), sizeof(img)) ||
-        fs.read_file(kPath, reinterpret_cast<uint8_t*>(&check), sizeof(check)) !=
-            static_cast<int>(sizeof(check)) ||
+    if (!flash::set(kPower, &img, sizeof(img)) ||
+        flash::get(kPower, &check, sizeof(check)) != static_cast<int>(sizeof(check)) ||
         std::memcmp(&img, &check, sizeof(img)) != 0) {
         g_changed_ms = uptime_ms();
         g_save_failed = true;
@@ -102,6 +107,7 @@ void before_standby(standby::Lights& resume) {
     }
     resume = {g_settings.lcd_level, g_settings.kbd_level};
     store();
+    finish_saves();
 }
 
 void apply(uint8_t light) {
@@ -152,11 +158,16 @@ void request_refresh() {
     g_refresh = true;
 }
 
+void retry_on_exit(bool (*retry)()) {
+    g_retry = retry;
+}
+
 bool flush() {
     if (!(g_pending & kLcd) && keyboard().bus_idle()) {
         observe_lcd(stm32_value(0x05));
     }
-    return store();
+    const bool saved = store();
+    return finish_saves() && saved;
 }
 
 void note_activity() {
@@ -215,33 +226,26 @@ bool tick() {
         g_refresh = false;
         g_sampled_ms = uptime_ms();
     }
-    if (changed() && storage().mounted() && g_loaded &&
+    if (changed() && flash::ready() && g_loaded &&
         uptime_ms() - g_changed_ms >= (g_save_failed ? kRetryMs : kSettleMs)) {
         store();
     }
     return previous.lcd_level != g_settings.lcd_level || previous.kbd_level != g_settings.kbd_level;
 }
 
-bool load(const Storage& fs) {
+bool load() {
     g_loaded = false;
-    if (!fs.mounted()) {
-        return false;
-    }
     Image img{};
-    uint8_t raw[sizeof(Image) + 1]{};
-    const int n = fs.read_file(kPath, raw, sizeof(raw));
-    if (n < 0 && !fs.missing(kPath)) {
-        return false;  // Do not overwrite an unreadable profile with defaults.
-    }
-    if (n == static_cast<int>(sizeof(img)) && std::memcmp(raw, kMagic, sizeof(kMagic)) == 0) {
-        std::memcpy(&img, raw, sizeof(img));
-        // Old settings allowed 0 and 255. Reproduce the visible BIOS level.
-        const int steps = std::clamp<int>(img.lcd_level, kLcdStep, kLcdMax) / kLcdStep;
-        g_settings.lcd_level = static_cast<uint8_t>(steps * kLcdStep);
+    const int n = flash::get(kPower, &img, sizeof(img));
+    if (n != 0) {
+        if (n != sizeof(img) || std::memcmp(img.magic, kMagic, sizeof(kMagic)) != 0 ||
+            img.lcd_level < kLcdStep || img.lcd_level > kLcdMax || img.lcd_level % kLcdStep) {
+            return false;
+        }
+        g_settings.lcd_level = img.lcd_level;
         g_settings.apd_minutes = img.apd_minutes;
         g_pending |= kLcd;
     }
-    // A late mount must never relight the keys or cancel a session choice.
     g_saved = g_settings;
     g_save_failed = false;
     g_loaded = true;

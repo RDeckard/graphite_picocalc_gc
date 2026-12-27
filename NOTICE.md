@@ -28,6 +28,7 @@ portions remain individually reusable under MIT.
 | cephes special functions (`cprob` subset: ndtr, ndtri, incbet, incbi, igam, igami + deps) | `drivers/cephes/` | Free use per author's statement (© 1984-1995 Stephen L. Moshier; `drivers/cephes/readme-netlib.txt`) | [netlib cephes](https://www.netlib.org/cephes/) |
 | rp2040-psram — PIO SPI PSRAM driver | `drivers/rp2040-psram/` | MIT (© 2023 Ian Scott) | via Coyote OS, upstream [polpo/rp2040-psram](https://github.com/polpo/rp2040-psram) |
 | MicroPython — embedded Python interpreter (Phase 6B) | `drivers/micropython/` (git submodule, v1.28.0) | MIT | [micropython/micropython](https://github.com/micropython/micropython) by Damien P. George and contributors |
+| LittleFS 2 — internal storage | `drivers/micropython/lib/littlefs/lfs2*` | [BSD-3-Clause](LICENSE.littlefs.md) | [littlefs-project/littlefs](https://github.com/littlefs-project/littlefs) via MicroPython |
 | Raspberry Pi Pico SDK (incl. TinyUSB) | cloned alongside, linked | BSD-3-Clause (TinyUSB: MIT) | [raspberrypi/pico-sdk](https://github.com/raspberrypi/pico-sdk) |
 
 ## Fonts — the bitmap headers in `src/gfx/fonts/`

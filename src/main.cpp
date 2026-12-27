@@ -20,6 +20,7 @@
 #include "platform/boot_menu.hpp"
 #include "platform/boot_trace.hpp"
 #include "platform/fault.hpp"
+#include "platform/flash_store.hpp"
 #include "platform/io_scratch.hpp"
 #include "platform/platform.hpp"
 #include "platform/power.hpp"
@@ -111,7 +112,7 @@ platform::InitStatus g_init_status;
     platform::power::note_activity();
 }
 
-// SD read/write self-test result (task 1.5 acceptance).
+// SD directory-read probe. Never truncate a user file for diagnostics.
 enum class SdTest : std::uint8_t { kNoCard, kFailed, kOk };
 SdTest g_sd_test = SdTest::kNoCard;
 
@@ -279,23 +280,14 @@ void show_wedge_banner(platform::BootStage stage, uint32_t streak) {
 }
 
 void run_self_tests() {
-    // Both tests are skipped once green: with the D26 retry-forever
-    // heartbeat this runs indefinitely while *either* subsystem is
-    // down, and the PSRAM word test bump-allocates 256 B per run (no
-    // free), while the SD probe rewrites a file. Ejecting a card
-    // resets g_sd_test, so a remount retests.
+    // A card inserted for screenshots or the boot menu can contain a
+    // selftest.txt of its own. Never create or remove a diagnostic file.
     if (g_init_status.storage && g_sd_test != SdTest::kOk) {
-        const auto& fs = platform::storage();
-        fs.ensure_dir("/picocalc");
-        const char* probe = "/picocalc/selftest.txt";
-        char buf[32] = {};
-        if (fs.write_string(probe, "picocalc-ok") && fs.read_string(probe, buf, sizeof(buf)) &&
-            std::strcmp(buf, "picocalc-ok") == 0) {
-            g_sd_test = SdTest::kOk;
-            fs.delete_file(probe);
-        } else {
-            g_sd_test = SdTest::kFailed;
-        }
+        const auto& sd = platform::sd_storage();
+        platform::Storage::DirEntry entry{};
+        const bool ok = sd.list_dir("/", &entry, 1) >= 0 &&
+                        (platform::storage().internal() || sd.ensure_dir("/picocalc"));
+        g_sd_test = ok ? SdTest::kOk : SdTest::kFailed;
     }
 
     if (g_init_status.psram && !g_psram_alloc_ok) {
@@ -389,7 +381,7 @@ public:
         y += lh;
 
         std::snprintf(line, sizeof(line), "SD card: %s",
-                      g_sd_test == SdTest::kOk       ? "OK (file r/w verified)"
+                      g_sd_test == SdTest::kOk       ? "OK (readable)"
                       : g_sd_test == SdTest::kFailed ? "FAIL"
                                                      : "no card");
         font.draw_string(fb, 8, y, line, g_sd_test == SdTest::kOk ? kGreen : kRed, kBlack);
@@ -556,8 +548,9 @@ int main() {
     bool matrices_loaded = math::matrices().load(platform::storage());
     // MatAns (last matrix result) — persisted like the named matrices.
     bool matans_loaded = math::load_ans(platform::storage());
-    // A missing file keeps the visible LCD and dark keyboard from init().
-    bool settings_loaded = platform::power::load(platform::storage());
+    if (!platform::power::load()) {
+        printf("Internal preferences unavailable\n");
+    }
     // The typed `diag` command pushes the diagnostics overlay (the old
     // global F6 toggle is gone — 2026-07-18 remap).
     apps::home_screen().set_diag_screen(&g_diag_screen);
@@ -603,7 +596,7 @@ int main() {
     // Persisted state loads exactly once: a card mounted late loads
     // then, but a card ejected + re-inserted mid-session must NOT
     // clobber the in-memory working state with stale files (D26).
-    bool state_loaded = g_init_status.storage;
+    bool state_loaded = platform::storage().mounted();
 
     // Event-driven rendering: a full-frame push is ~200 ms, so redraw only
     // after input (or the initial frame) instead of every loop iteration.
@@ -630,8 +623,7 @@ int main() {
                 last_det_ms = now;
                 const bool present = platform::sd::card_present();
                 if (!present && g_init_status.storage) {
-                    platform::storage().on_card_removed();
-                    settings_loaded = false;
+                    platform::sd_storage().on_card_removed();
                     g_init_status.storage = false;
                     g_sd_test = SdTest::kNoCard;
                     printf("sd: card removed at %lu ms\n", static_cast<unsigned long>(now));
@@ -644,7 +636,7 @@ int main() {
             }
         }
 
-        if (!psram_healthy || !sd_healthy || !settings_loaded) {
+        if (!psram_healthy || !sd_healthy) {
             const uint32_t now = platform::uptime_ms();
             const uint32_t gap = now < kRetryFastWindowMs ? kRetryFastGapMs : kRetrySlowGapMs;
             if (now - late_init_last_ms >= gap) {
@@ -653,7 +645,7 @@ int main() {
                     g_init_status.psram = true;
                     printf("late-init: psram up at %lu ms\n", static_cast<unsigned long>(now));
                 }
-                if (!g_init_status.storage && platform::storage().init()) {
+                if (!g_init_status.storage && platform::sd_storage().init()) {
                     g_init_status.storage = true;
                     if (!state_loaded) {
                         // Persistence arrived late: load what boot couldn't.
@@ -689,13 +681,6 @@ int main() {
                     named_loaded = math::named_lists().load(platform::storage());
                     if (named_loaded) {
                         printf("late-init: named lists loaded at %lu ms\n",
-                               static_cast<unsigned long>(now));
-                    }
-                }
-                if (!settings_loaded) {
-                    settings_loaded = platform::power::load(platform::storage());
-                    if (settings_loaded) {
-                        printf("late-init: settings loaded at %lu ms\n",
                                static_cast<unsigned long>(now));
                     }
                 }
@@ -897,6 +882,13 @@ int main() {
                     }
                 }
             }
+        }
+
+        if (ui::Screen* screen = mgr.current();
+            screen && !screen->owns_display() && platform::flash::take_write_error()) {
+            ui::set_notice("Flash write failed", false);
+            screen->invalidate_band(0, ui::kStatusBarH);
+            dirty = true;
         }
 
         if (mgr.tick()) {

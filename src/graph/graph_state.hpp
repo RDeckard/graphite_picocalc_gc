@@ -132,10 +132,8 @@ struct GraphState {
 
     TableConfig table;
 
-    // MODE-row math settings (persisted since PCG2 — DEG/RAD reset on
-    // every boot before that, HW 2026-07-18). The live values stay in
-    // math::*; screens changing them must mirror here and save, and
-    // load_graph_state() applies them back.
+    // These mirror the live math settings. On the Pico, modes are stored
+    // separately from the graph data so a different card cannot change them.
     math::AngleMode angle = math::AngleMode::kRadians;
     math::DisplayMode display = math::DisplayMode::kFloat;
     int fix_digits = 2;
@@ -159,6 +157,11 @@ struct GraphState {
     bool save(platform::Storage& storage) const;
     bool load(platform::Storage& storage);
 };
+
+#if !PICOCALC_HOST
+void load_modes();
+bool store_modes();
+#endif
 
 // The single live graph state.
 GraphState& state();

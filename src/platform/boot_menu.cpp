@@ -24,7 +24,7 @@ BootMenuError reboot_sd_menu() {
     if (!pc_menu_mapped()) {
         return BootMenuError::kNoLoader;
     }
-    if (!storage().mounted() || !sd::card_present()) {
+    if (!sd_storage().mounted() || !sd::card_present()) {
         return BootMenuError::kMissing;
     }
     FIL menu;

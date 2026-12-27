@@ -2,6 +2,7 @@
 
 #include <cstring>
 
+#include "platform/flash_store.hpp"
 #include "platform/sd_card.hpp"
 
 extern "C" {
@@ -12,11 +13,28 @@ namespace platform {
 
 namespace {
 FATFS g_fs;
-}
+Storage card;
+Storage local_drive;
+Storage* workspace;
+}  // namespace
 
 bool Storage::init() {
+    if (internal_) {
+        return mounted_;
+    }
+    const bool present = sd::card_present();
+    if (!workspace) {
+        local_drive.internal_ = true;
+        local_drive.mounted_ = flash::mount();
+        // Pin the workspace before attempting any SD I/O. A failing card
+        // must never redirect pending writes into an unrelated local file.
+        workspace = present ? &card : &local_drive;
+        if (!present && local_drive.mounted_) {
+            local_drive.mounted_ = flash::mkdir("/picocalc");
+        }
+    }
     mounted_ = false;
-    if (!sd::card_present()) {
+    if (!present) {
         return false;
     }
     if (f_mount(&g_fs, "", 1) != FR_OK) {
@@ -33,6 +51,9 @@ void Storage::on_card_removed() {
 }
 
 bool Storage::file_exists(const char* path) const {
+    if (internal_) {
+        return mounted_ ? flash::size(path) >= 0 : false;
+    }
     if (!mounted_) {
         return false;
     }
@@ -41,10 +62,16 @@ bool Storage::file_exists(const char* path) const {
 }
 
 bool Storage::missing(const char* path) const {
+    if (internal_) {
+        return mounted_ ? flash::missing(path) : false;
+    }
     return mounted_ && f_stat(path, nullptr) == FR_NO_FILE;
 }
 
 long Storage::file_size(const char* path) const {
+    if (internal_) {
+        return mounted_ ? flash::size(path) : -1;
+    }
     if (!mounted_) {
         return -1;
     }
@@ -56,6 +83,9 @@ long Storage::file_size(const char* path) const {
 }
 
 int Storage::read_file(const char* path, uint8_t* buf, size_t max_len) const {
+    if (internal_) {
+        return mounted_ ? flash::read(path, 0, buf, max_len) : -1;
+    }
     if (!mounted_) {
         return -1;
     }
@@ -70,6 +100,9 @@ int Storage::read_file(const char* path, uint8_t* buf, size_t max_len) const {
 }
 
 int Storage::read_file_range(const char* path, size_t offset, uint8_t* buf, size_t max_len) const {
+    if (internal_) {
+        return mounted_ ? flash::read(path, offset, buf, max_len) : -1;
+    }
     if (!mounted_) {
         return -1;
     }
@@ -94,10 +127,6 @@ bool write_bytes(const char* path, const uint8_t* buf, size_t len, BYTE mode) {
     if (f_open(&f, path, FA_WRITE | mode) != FR_OK) {
         return false;
     }
-    if (mode == FA_OPEN_ALWAYS && f_size(&f) > len) {
-        f_close(&f);
-        return false;
-    }
     UINT written = 0;
     const FRESULT rc = f_write(&f, buf, len, &written);
     // FatFs may first report a failed directory/data flush at close.
@@ -108,18 +137,23 @@ bool write_bytes(const char* path, const uint8_t* buf, size_t len, BYTE mode) {
 }  // namespace
 
 bool Storage::write_file(const char* path, const uint8_t* buf, size_t len) const {
+    if (internal_) {
+        return mounted_ ? flash::write(path, buf, len) : false;
+    }
     return mounted_ && write_bytes(path, buf, len, FA_CREATE_ALWAYS);
 }
 
-bool Storage::write_record(const char* path, const uint8_t* buf, size_t len) const {
-    return mounted_ && write_bytes(path, buf, len, FA_OPEN_ALWAYS);
-}
-
 bool Storage::append_file(const char* path, const uint8_t* buf, size_t len) const {
+    if (internal_) {
+        return mounted_ ? flash::write(path, buf, len, true) : false;
+    }
     return mounted_ && write_bytes(path, buf, len, FA_OPEN_APPEND);
 }
 
 bool Storage::delete_file(const char* path) const {
+    if (internal_) {
+        return mounted_ ? flash::remove(path, false) : false;
+    }
     if (!mounted_) {
         return false;
     }
@@ -127,14 +161,22 @@ bool Storage::delete_file(const char* path) const {
 }
 
 bool Storage::ensure_dir(const char* path) const {
+    if (internal_) {
+        return mounted_ ? flash::mkdir(path) : false;
+    }
     if (!mounted_) {
         return false;
     }
     const FRESULT rc = f_mkdir(path);
-    return rc == FR_OK || rc == FR_EXIST;
+    FILINFO info;
+    return rc == FR_OK ||
+           (rc == FR_EXIST && f_stat(path, &info) == FR_OK && (info.fattrib & AM_DIR) != 0);
 }
 
 bool Storage::rename_file(const char* old_path, const char* new_path) const {
+    if (internal_) {
+        return mounted_ ? flash::rename(old_path, new_path) : false;
+    }
     if (!mounted_ || old_path == nullptr || new_path == nullptr) {
         return false;
     }
@@ -148,6 +190,9 @@ bool Storage::rename_file(const char* old_path, const char* new_path) const {
 }
 
 bool Storage::delete_dir(const char* path) const {
+    if (internal_) {
+        return mounted_ ? flash::remove(path, true) : false;
+    }
     if (!mounted_ || path == nullptr) {
         return false;
     }
@@ -176,6 +221,9 @@ bool Storage::delete_dir(const char* path) const {
 }
 
 int Storage::list_dir(const char* path, DirEntry* entries, int max_entries, int skip) const {
+    if (internal_) {
+        return mounted_ ? flash::list(path, entries, max_entries, skip) : -1;
+    }
     if (!mounted_) {
         return -1;
     }
@@ -194,15 +242,16 @@ int Storage::list_dir(const char* path, DirEntry* entries, int max_entries, int 
             return 0;  // skipped past the end: no entries, not an error
         }
     }
-    while (n < max_entries && f_readdir(&dir, &info) == FR_OK && info.fname[0] != 0) {
+    FRESULT read_result = FR_OK;
+    while (n < max_entries && (read_result = f_readdir(&dir, &info)) == FR_OK &&
+           info.fname[0] != 0) {
         std::strncpy(entries[n].name, info.fname, sizeof(entries[n].name) - 1);
         entries[n].name[sizeof(entries[n].name) - 1] = 0;
         entries[n].is_dir = (info.fattrib & AM_DIR) != 0;
         entries[n].size = info.fsize;
         ++n;
     }
-    f_closedir(&dir);
-    return n;
+    return f_closedir(&dir) == FR_OK && read_result == FR_OK ? n : -1;
 }
 
 bool Storage::read_string(const char* path, char* buf, size_t max_len) const {
@@ -222,8 +271,11 @@ bool Storage::write_string(const char* path, const char* str) const {
 }
 
 Storage& storage() {
-    static Storage instance;
-    return instance;
+    return workspace ? *workspace : card;
+}
+
+Storage& sd_storage() {
+    return card;
 }
 
 }  // namespace platform

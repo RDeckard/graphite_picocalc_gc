@@ -1430,7 +1430,7 @@ bool GraphScreen::handle_key(const platform::KeyEvent& ev) {
             }
             if (ev.ch == 'l' || ev.ch == 'L') {
                 graph::state().axis_labels = !graph::state().axis_labels;
-                save_graph_state();
+                save_modes();
                 dirty_ = true;  // Replot is cheap and forces the redraw
                 return true;
             }

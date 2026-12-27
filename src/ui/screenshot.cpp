@@ -29,7 +29,7 @@ int free_number() {
     char path[48];
     const auto taken = [&path](int n) {
         shot_path(n, path, sizeof(path));
-        return platform::storage().file_exists(path);
+        return platform::sd_storage().file_exists(path);
     };
     int used = 0;
     int unused = 1;
@@ -57,7 +57,7 @@ struct File {
 // object off the stack while a screen renders, which 4 KB cannot spare.
 bool write_piece(void* ctx, const uint8_t* data, size_t len) {
     auto* f = static_cast<File*>(ctx);
-    const auto& fs = platform::storage();
+    const auto& fs = platform::sd_storage();
     const bool ok =
         f->written == 0 ? fs.write_file(f->path, data, len) : fs.append_file(f->path, data, len);
     f->written += len;
@@ -113,11 +113,11 @@ bool take_screenshot(const ScreenManager& mgr) {
     // A second shot straight after the first must not contain its message.
     set_notice(nullptr, true);
 
-    if (!platform::storage().mounted()) {
+    if (!platform::sd_storage().mounted()) {
         show_notice(screen, "No SD card", false);
         return false;
     }
-    platform::storage().ensure_dir(kScreenshotDir);
+    platform::sd_storage().ensure_dir(kScreenshotDir);
     const int n = free_number();
     if (n == 0) {
         show_notice(screen, "Shots folder full", false);
@@ -130,7 +130,7 @@ bool take_screenshot(const ScreenManager& mgr) {
     const uint32_t t0 = platform::uptime_ms();
     if (!encode(screen, &file)) {
         // Half a PNG is worse than none: it looks like a saved shot.
-        platform::storage().delete_file(path);
+        platform::sd_storage().delete_file(path);
         std::printf("screenshot: write failed after %u bytes\n",
                     static_cast<unsigned>(file.written));
         show_notice(screen, "Screenshot failed", false);

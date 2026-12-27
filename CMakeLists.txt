@@ -223,7 +223,19 @@ elseif(NOT PICOCALC_FONT STREQUAL "spleen")
     message(FATAL_ERROR "PICOCALC_FONT must be spleen, juliamono, iosevka, unifont, or terminus (got '${PICOCALC_FONT}')")
 endif()
 
+# Use the pinned LittleFS from the MicroPython submodule. Keep the flash
+# backend out of the desktop build and the standalone diagnostics image.
+set(LFS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/drivers/micropython/lib/littlefs)
+add_library(graphite_fs STATIC ${LFS_DIR}/lfs2.c ${LFS_DIR}/lfs2_util.c)
+target_include_directories(graphite_fs SYSTEM PUBLIC ${LFS_DIR})
+target_compile_definitions(graphite_fs PUBLIC LFS2_NO_MALLOC LFS2_NO_ASSERT
+    LFS2_NO_DEBUG LFS2_NO_WARN LFS2_NO_ERROR LFS2_NAME_MAX=63)
+target_sources(picocalc_graphcalc PRIVATE
+    src/platform/flash_device.cpp
+    src/platform/flash_store.cpp)
 target_link_libraries(picocalc_graphcalc
+    graphite_fs
+    hardware_flash
     pico_stdlib
     pico_multicore
     pico_rand

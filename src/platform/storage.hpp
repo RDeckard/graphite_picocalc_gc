@@ -48,7 +48,7 @@ inline bool has_ext(const char* name, const char* ext) {
     return true;
 }
 
-// SD card file access via FatFs. All paths are absolute ("/picocalc/...").
+// One synchronous filesystem. All paths are absolute ("/picocalc/...").
 class Storage {
 public:
     // Mount the SD card. Returns false if no card or mount failed.
@@ -61,6 +61,7 @@ public:
     void on_card_removed();
 
     bool mounted() const { return mounted_; }
+    bool internal() const { return internal_; }
 
     bool file_exists(const char* path) const;
     // True only for a confirmed absent file, never for a failed SD read.
@@ -75,9 +76,6 @@ public:
     // bytes read, or -1 on error.
     int read_file_range(const char* path, size_t offset, uint8_t* buf, size_t max_len) const;
     bool write_file(const char* path, const uint8_t* buf, size_t len) const;
-    // Update a fixed-sized record without truncating it or freeing its
-    // clusters on every change. Refuse to overwrite a larger format.
-    bool write_record(const char* path, const uint8_t* buf, size_t len) const;
     bool append_file(const char* path, const uint8_t* buf, size_t len) const;
     bool delete_file(const char* path) const;
 
@@ -117,8 +115,18 @@ public:
 
 private:
     bool mounted_ = false;
+    bool internal_ = false;
 };
 
+// User files stay on the drive selected at boot. Screenshot and boot menu
+// code always ask for the real card, even during a flash-only session.
 Storage& storage();
+#if PICOCALC_HOST
+inline Storage& sd_storage() {
+    return storage();
+}
+#else
+Storage& sd_storage();
+#endif
 
 }  // namespace platform

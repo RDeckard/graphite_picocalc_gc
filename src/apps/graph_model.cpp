@@ -6,6 +6,9 @@
 #include "platform/storage.hpp"
 #include "math/format.hpp"
 #include "math/types.hpp"
+#if !PICOCALC_HOST
+#include "ui/chrome.hpp"
+#endif
 
 namespace apps {
 
@@ -58,9 +61,16 @@ platform::Color function_color_dim(int index) {
     return kDim[index % kNumFuncs];
 }
 
-// Unified persistence (task 2.23): every change writes the whole
-// GraphState image. The old per-file writers are gone; their names
-// stay as thin wrappers so Phase 1 call sites don't churn.
+void save_modes() {
+#if PICOCALC_HOST
+    save_graph_state();
+#else
+    if (!graph::store_modes()) {
+        ui::set_notice("Mode not saved", false);
+    }
+#endif
+}
+
 void save_graph_state() {
     graph::state().save(platform::storage());
 }
@@ -113,22 +123,18 @@ void migrate_legacy_files(const platform::Storage& fs) {
 
 void load_graph_state() {
     auto& fs = platform::storage();
-    if (!fs.mounted()) {
-        return;
+#if !PICOCALC_HOST
+    graph::load_modes();
+#endif
+    if (fs.mounted() && !graph::state().load(fs) && fs.missing("/picocalc/graphstate.dat") &&
+        (fs.file_exists(kWindowPath) || fs.file_exists(kFuncsPath))) {
+        migrate_legacy_files(fs);
+        graph::state().save(fs);
     }
-    if (graph::state().load(fs)) {
-        // MODE-row math settings ride in the image; push them back
-        // into the live math:: state.
-        math::set_angle_mode(graph::state().angle);
-        math::set_display_mode(graph::state().display);
-        math::set_fix_digits(graph::state().fix_digits);
-        math::set_number_mode(graph::state().number);
-        return;
-    }
-    // No (or stale) unified image: migrate Phase 1 files and write the
-    // unified format going forward.
-    migrate_legacy_files(fs);
-    graph::state().save(fs);
+    math::set_angle_mode(graph::state().angle);
+    math::set_display_mode(graph::state().display);
+    math::set_fix_digits(graph::state().fix_digits);
+    math::set_number_mode(graph::state().number);
 }
 
 void zoom_standard() {

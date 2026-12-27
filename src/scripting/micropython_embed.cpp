@@ -62,6 +62,10 @@ void persist_state(CalcPersistTarget what, int index) {
             math::save_variables(platform::storage());
             break;
         case kCalcPersistGraph:
+            // The first calc.plot() can also switch POLAR/SEQ to FUNC.
+#if !PICOCALC_HOST
+            graph::store_modes();
+#endif
             graph::state().save(platform::storage());
             break;
         case kCalcPersistList:

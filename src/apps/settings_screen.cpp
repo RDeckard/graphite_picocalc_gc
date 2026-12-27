@@ -140,7 +140,8 @@ void SettingsScreen::render(gfx::Framebuffer& fb) {
     font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 44, "Tap ON/OFF again to resume.",
                      kGrayLine);
 
-    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 68, "SD saves LCD and timeout.", kGrayLine);
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 68, "Flash saves LCD and timeout.",
+                     kGrayLine);
     font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 84, "Key light starts off.", kGrayLine);
 
     const char* const keys[6] = {"", "", "", "", "", ""};
