@@ -2,14 +2,13 @@
 
 #include <cstring>
 
+#include "platform/system.hpp"
 #include "hardware/dma.h"
 #include "hardware/gpio.h"
-#include "hardware/i2c.h"
 #include "hardware/spi.h"
 #include "pico/platform.h"
 
 extern "C" {
-#include "i2ckbd/i2ckbd.h"
 #include "lcdspi/lcdspi.h"
 // Not exported in lcdspi.h but non-static in lcdspi.c.
 void define_region_spi(int xstart, int ystart, int xend, int yend, int rw);
@@ -149,9 +148,7 @@ void Display::clear(Color color) {
 }
 
 void Display::set_backlight(uint8_t level) {
-    // STM32 register 0x05 = LCD backlight; write form sets bit 7.
-    uint8_t msg[2] = {static_cast<uint8_t>(0x05 | 0x80), level};
-    i2c_write_timeout_us(I2C_KBD_MOD, I2C_KBD_ADDR, msg, 2, false, 100000);
+    stm32_lcd(level);
 }
 
 Display& __not_in_flash_func(display)() {

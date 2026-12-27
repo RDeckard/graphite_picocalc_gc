@@ -1,9 +1,12 @@
 #include "apps/help_screen.hpp"
+#include "ui/language.hpp"
 
 #include <cstdio>
 #include <cstring>
 
+#include "platform/storage.hpp"
 #include "gfx/font.hpp"
+#include "gfx/fonts/help8x16.h"
 #include "ui/chrome.hpp"
 #include "ui/screen_manager.hpp"
 #include "math/catalog.hpp"
@@ -39,7 +42,7 @@ const char* const kKeysLines[] = {
     "ESC      back / cancel edit",
     "Alt+P    screenshot (SD only)",
     "#COMMANDS (type on home)",
-    "help (?) this help",
+    "help (?) with SD pack, L toggles EN/FR",
     "standby  pause until ON/OFF",
     "poweroff turn off fully",
     "         save work first",
@@ -229,16 +232,16 @@ const char* const kSyntaxLines[] = {
     "At home, type standby or",
     "tap ON/OFF to pause.",
     "Tap ON/OFF to resume.",
-    "Use settings to adjust",
-    "brightness and timeout.",
+    "settings sets lights and timeout.",
     "Alt+, dims. Alt+. brightens.",
-    "Flash saves LCD and timeout.",
-    "Alt+Space lights the keys.",
-    "Key light starts off and",
-    "resumes after standby.",
+    "LCD off is temporary. Stock BIOS",
+    "stops at 16. Wake restores the",
+    "last visible level.",
+    "Alt+Space changes key lighting.",
+    "Keys start unlit, resume on wake.",
     "F2 saves notes and scripts.",
-    "With RD4, unsaved edits can",
-    "cancel a shutdown.",
+    "Unsaved edits can block shutdown",
+    "with a compatible BIOS (RD4+).",
     "Type poweroff at home",
     "or hold ON/OFF.",
     "#HISTORY",
@@ -289,16 +292,195 @@ constexpr int kSyntaxCount = sizeof(kSyntaxLines) / sizeof(kSyntaxLines[0]);
 // chars is the widest signature; summaries then get ~20 chars).
 constexpr int kSummaryCol = 19;
 
+constexpr int kMaxColumns = (platform::kScreenW - 4) / 8;
+constexpr char kFooter[] = "LT/RT:TAB  UP/DN:SCROLL  ESC:BACK";
+constexpr int kFunction = 1;  // Line zero is the translated footer.
+constexpr int kKeys = kFunction + math::kMaxCatalogEntries;
+constexpr int kSyntax = kKeys + kKeysCount;
+
+// Borrow the idle compute arena on mount and while HELP is modal. Keep
+// single-byte cells followed by little-endian 16-bit offsets. A byte
+// view avoids constructing typed objects over shared scratch storage.
+// io_scratch must stay available for Alt+P even while HELP is open.
+constexpr int kMaxBytes = 20 * 1024;
+constexpr int kIndex = kMaxBytes + 1;  // Read one extra byte to detect oversize input.
+static_assert(kIndex + 2 * (kSyntax + kSyntaxCount) <= math::scratch::kComputeBytes);
+
+const char* pack_line(int index) {
+    const auto* bytes = math::scratch::compute_region();
+    const int at = kIndex + 2 * index;
+    const int start = bytes[at] | (bytes[at + 1] << 8);
+    return reinterpret_cast<const char*>(bytes + start);
+}
+
+// Match only printable ASCII and complete UTF-8 spellings from the two
+// fonts. Raw high slots and controls can never enter the rendered text.
+char decode(const char*& p, const char* end) {
+    if (*p >= ' ' && *p <= '~') {
+        return *p++;
+    }
+    const auto left = static_cast<std::size_t>(end - p);
+    if (left >= 2 && std::memcmp(p, "π", 2) == 0) {
+        p += 2;
+        return gfx::kGlyphPi;
+    }
+    if (left >= 2 && std::memcmp(p, "²", 2) == 0) {
+        p += 2;
+        return gfx::kGlyphSuperTwo;
+    }
+    if (left >= 3 && std::memcmp(p, "√", 3) == 0) {
+        p += 3;
+        return gfx::kGlyphSqrt;
+    }
+    const char* q = gfx::kHelpLetters;
+    for (int i = 0; i < gfx::kHelpGlyphs[3]; ++i) {
+        // Precomposed French letters have two bytes, the arrows three.
+        const std::size_t n = static_cast<uint8_t>(*q) < 0xe0 ? 2 : 3;
+        if (left >= n && std::memcmp(p, q, n) == 0) {
+            p += n;
+            return static_cast<char>(gfx::kHelpGlyphs[2] + i);
+        }
+        q += n;
+    }
+    return 0;
+}
+
+bool load_pack() {
+    ui::clear_messages();
+    const auto& sd = platform::sd_storage();
+    if (!sd.mounted()) {
+        return false;
+    }
+    auto* area = math::scratch::compute_region();
+    char* text = reinterpret_cast<char*>(area);
+    const int bytes = sd.read_file("/Graphite/i18n.fr.txt", area, kIndex);
+    if (bytes <= 0 || bytes > kMaxBytes || text[bytes - 1] != '\n') {
+        return false;
+    }
+    const char* p = text;
+    const char* end = text + bytes;
+    char* out = text;
+    while (p < end) {
+        if (*p == '\r' && end - p >= 2 && p[1] == '\n') {
+            ++p;
+        }
+        if (*p == '\n') {
+            ++p;
+            *out++ = '\0';
+        } else {
+            const char ch = decode(p, end);
+            if (ch == 0) {
+                return false;
+            }
+            *out++ = ch;
+        }
+    }
+
+    // Every row is now terminated. Check counts, section order, names,
+    // headings and LCD widths before enabling the translation.
+    p = text;
+    auto expect = [&](const char* marker) {
+        if (p == out || std::strcmp(p, marker) != 0) {
+            return false;
+        }
+        p += std::strlen(p) + 1;
+        return true;
+    };
+    auto take = [&](int index, int limit, bool heading) {
+        if (p == out || *p == '[' || (*p == '#') != heading) {
+            return false;
+        }
+        const int length = static_cast<int>(std::strlen(p));
+        const char* visible = p + static_cast<int>(heading);
+        if (length > limit || visible[std::strspn(visible, " ")] == '\0') {
+            return false;
+        }
+        const int at = kIndex + 2 * index;
+        const auto start = static_cast<uint16_t>(p - text);
+        area[at] = static_cast<uint8_t>(start);
+        area[at + 1] = static_cast<uint8_t>(start >> 8);
+        p += length + 1;
+        return true;
+    };
+    if (!expect("Graphite i18n 2 fr") || !expect("[ui]") || !take(0, 34, false) || !expect("[/]") ||
+        !expect("[functions]")) {
+        return false;
+    }
+    int count = 0;
+    const auto* cat = math::catalog(&count);
+    for (int i = 0; i < count; ++i) {
+        const auto n = std::strlen(cat[i].name);
+        if (p == out || std::strncmp(p, cat[i].name, n) != 0 || p[n] != '=') {
+            return false;
+        }
+        p += n + 1;
+        const int col = static_cast<int>(std::strlen(cat[i].signature)) + 1;
+        if (!take(kFunction + i, kMaxColumns - (col > kSummaryCol ? col : kSummaryCol), false)) {
+            return false;
+        }
+    }
+    auto topic = [&](const char* name, int base, const char* const* lines, int size) {
+        if (!expect("[/]") || !expect(name)) {
+            return false;
+        }
+        for (int i = 0; i < size; ++i) {
+            const bool heading = lines[i][0] == '#';
+            if (!take(base + i, heading ? kMaxColumns + 1 : kMaxColumns - 1, heading)) {
+                return false;
+            }
+        }
+        return true;
+    };
+    return topic("[keys]", kKeys, kKeysLines, kKeysCount) &&
+           topic("[syntax]", kSyntax, kSyntaxLines, kSyntaxCount) && expect("[/]") &&
+           ui::read_messages(p, out);
+}
+
+void draw_help(gfx::Framebuffer& fb, const gfx::Font& font, int x, int y, const char* text,
+               gfx::Color fg) {
+    if (y + font.height() <= fb.clip_y0() || y >= fb.clip_y1()) {
+        return;
+    }
+    font.draw_string(fb, x, y, text, fg);
+}
+
 void draw_text_line(gfx::Framebuffer& fb, const gfx::Font& font, int y, const char* text) {
     using namespace platform::colors;
     if (text[0] == '#') {
-        font.draw_string(fb, 4, y, text + 1, kGreen);
+        draw_help(fb, font, 4, y, text + 1, kGreen);
     } else {
-        font.draw_string(fb, 12, y, text, kWhite);
+        draw_help(fb, font, 12, y, text, kWhite);
     }
 }
 
 }  // namespace
+
+void HelpScreen::refresh_language() {
+    // A card change must not invalidate the current help page mid-read.
+    if (lease_) {
+        refresh_on_exit_ = true;
+        return;
+    }
+    const math::scratch::ComputeLease lease(math::scratch::Owner::kHelp);
+    (void)load_pack();
+}
+
+void HelpScreen::on_activate() {
+    lease_.emplace(math::scratch::Owner::kHelp);
+    have_pack_ = load_pack();
+    if (!have_pack_) {
+        lease_.reset();
+    }
+}
+
+void HelpScreen::on_deactivate() {
+    have_pack_ = false;
+    lease_.reset();
+    if (refresh_on_exit_) {
+        refresh_on_exit_ = false;
+        refresh_language();
+    }
+}
 
 int HelpScreen::line_count() const {
     if (tab_ == 0) {
@@ -320,6 +502,12 @@ bool HelpScreen::on_key(const platform::KeyEvent& ev) {
         return false;
     }
     switch (ev.key) {
+        case Key::kL:
+            if (!have_pack_ || ev.alt_held || ev.ctrl_held) {
+                return false;
+            }
+            ui::toggle_language();
+            return true;
         case Key::kLeft:
             tab_ = (tab_ + kTabCount - 1) % kTabCount;
             scroll_ = 0;
@@ -352,7 +540,6 @@ void HelpScreen::render(gfx::Framebuffer& fb) {
 
     fb.clear(kBlack);
 
-
     // Tabs on their own row; the active one is highlighted.
     int tx = 4;
     for (int t = 0; t < kTabCount; ++t) {
@@ -364,6 +551,7 @@ void HelpScreen::render(gfx::Framebuffer& fb) {
         tx += w + 12;
     }
 
+    const bool french = have_pack_ && !ui::prefers_english();
     const int count = line_count();
     for (int row = 0; row < kVisibleLines; ++row) {
         const int i = scroll_ + row;
@@ -378,8 +566,14 @@ void HelpScreen::render(gfx::Framebuffer& fb) {
             // Long signatures (normal_cdf(lo,hi,mu,sd) = 23 chars, 3C)
             // push their summary right instead of overlapping.
             const int sig = static_cast<int>(std::strlen(cat[i].signature));
-            const int col = sig + 1 > kSummaryCol ? sig + 1 : kSummaryCol;
-            font.draw_string(fb, 4 + col * font.width(), y, cat[i].summary, kWhite);
+            const char* summary = french ? pack_line(kFunction + i) : cat[i].summary;
+            // Keep the two widest English summaries (cross, norm) on screen.
+            const int last = kMaxColumns - static_cast<int>(std::strlen(summary));
+            const int target = last < kSummaryCol ? last : kSummaryCol;
+            const int col = sig + 1 > target ? sig + 1 : target;
+            draw_help(fb, font, 4 + col * font.width(), y, summary, kWhite);
+        } else if (french) {
+            draw_text_line(fb, font, y, pack_line((tab_ == 1 ? kKeys : kSyntax) + i));
         } else {
             draw_text_line(fb, font, y, tab_ == 1 ? kKeysLines[i] : kSyntaxLines[i]);
         }
@@ -388,14 +582,17 @@ void HelpScreen::render(gfx::Framebuffer& fb) {
     // Scroll indicator when content overflows. It followed the tabs down
     // out of the title bar: the right end of that bar is the battery's.
     if (max_scroll() > 0) {
-        char pos[16];
+        char pos[24];
         std::snprintf(pos, sizeof(pos), "%d/%d", scroll_ + 1, max_scroll() + 1);
         font.draw_string(fb, platform::kScreenW - 4 - font.text_width(pos), kTabY, pos, kGrayLine);
     }
 
     const int sk = platform::kScreenH - 20;
     fb.fill_rect(0, sk, platform::kScreenW, 20, ui::kBarBg);
-    font.draw_string(fb, 2, sk + 4, "LT/RT:TAB  UP/DN:SCROLL  ESC:BACK", kGrayLine);
+    draw_help(fb, font, 2, sk + 4, french ? pack_line(0) : kFooter, kGrayLine);
+    if (have_pack_) {
+        font.draw_string(fb, platform::kScreenW - 36, sk + 4, french ? "L EN" : "L FR", kWhite);
+    }
 }
 
 HelpScreen& help_screen() {

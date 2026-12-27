@@ -1,4 +1,5 @@
 #include "apps/graph_screen.hpp"
+#include "ui/language.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -182,7 +183,7 @@ void GraphScreen::finish_analysis() {
     char yb[24];
     if (!r.ok) {
         std::snprintf(analysis_line_, sizeof(analysis_line_), "%s: %s", graph::analysis_op_name(op),
-                      r.error != nullptr ? r.error : "Error");
+                      ui::tr(r.error != nullptr ? r.error : "Error"));
         return;
     }
 
@@ -1003,8 +1004,8 @@ void GraphScreen::draw_zbox(gfx::Framebuffer& fb) const {
         const int hpx = (zbox_.y0 > zbox_.cy ? zbox_.y0 : zbox_.cy) - y0 + 1;
         fb.draw_rect(x0, y0, wpx, hpx, kGreen);
     }
-    draw_readout_strip(fb, zbox_.step == 0 ? "ZBox: corner 1  ENTER set / ESC"
-                                           : "ZBox: corner 2  ENTER zoom / ESC");
+    draw_readout_strip(fb, ui::tr(zbox_.step == 0 ? "ZBox: corner 1  ENTER set / ESC"
+                                                  : "ZBox: corner 2  ENTER zoom / ESC"));
 }
 
 // Replays the parameter-step cache (parametric and polar).
@@ -1252,7 +1253,7 @@ void GraphScreen::draw_analysis(gfx::Framebuffer& fb) const {
     }
     char line[96];
     std::snprintf(line, sizeof(line), "%s%d  %s  x=%s y=%s", prefix, trace_.slot + 1,
-                  s.prompt(mode()), xb, yb);
+                  ui::tr(s.prompt(mode())), xb, yb);
     draw_readout_strip(fb, line);
 }
 
@@ -1501,8 +1502,8 @@ void GraphScreen::render(gfx::Framebuffer& fb) {
     }
     if (shade_pick_ != 0) {
         char line[48];
-        std::snprintf(line, sizeof(line), "Shade: %s curve? Y%d  ENTER/ESC",
-                      shade_pick_ == 1 ? "lower" : "upper", trace_.slot + 1);
+        std::snprintf(line, sizeof(line), "Shade: %s Y%d  ENTER/ESC",
+                      ui::tr(shade_pick_ == 1 ? "lower curve?" : "upper curve?"), trace_.slot + 1);
         draw_readout_strip(fb, line);
     }
 
@@ -1537,9 +1538,9 @@ void GraphScreen::render(gfx::Framebuffer& fb) {
     }
     if (!any && !graph::any_stat_plot_valid()) {
         const char* hint = graph::any_stat_plot_enabled()
-                               ? "Stat plot has no data."
-                               : (param_style() ? "No curves. Press F1 for the editor."
-                                                : "No functions. Press F1 for Y=.");
+                               ? ui::tr("Stat plot has no data.")
+                               : (param_style() ? ui::tr("No curves. Press F1 for the editor.")
+                                                : ui::tr("No functions. Press F1 for Y=."));
         // Centred and on a cleared strip. It used to be drawn at a
         // hardcoded x=40 straight onto the plot, so the gridlines and the
         // axis end labels printed through the glyphs -- the x-axis "0"

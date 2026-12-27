@@ -1,4 +1,5 @@
 #include "apps/solver_screen.hpp"
+#include "ui/language.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -290,7 +291,7 @@ void SolverScreen::render(gfx::Framebuffer& fb) {
         }
     }
     if (msg_ != nullptr) {
-        font.draw_string(fb, 12, ry, msg_, kRed);
+        font.draw_string(fb, 12, ry, ui::tr(msg_), kRed);
     }
 
     ui::draw_hint_bar(fb, "ENTER:EDIT/SOLVE DEL:CLEAR ESC:BACK");

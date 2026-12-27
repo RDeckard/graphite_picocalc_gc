@@ -1,4 +1,5 @@
 #include "ui/text_editor_widget.hpp"
+#include "ui/language.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -72,7 +73,7 @@ int TextEditorWidget::visible_cols() const {
 }
 
 void TextEditorWidget::set_status(const char* msg) {
-    std::snprintf(status_, sizeof(status_), "%s", msg != nullptr ? msg : "");
+    std::snprintf(status_, sizeof(status_), "%s", ui::tr(msg));
 }
 
 void TextEditorWidget::configure(const TextEditorConfig& cfg, const void* owner) {
@@ -162,7 +163,7 @@ bool TextEditorWidget::write_current() {
 }
 
 void TextEditorWidget::begin_save_as() {
-    prompt_.open("name=");
+    prompt_.open(ui::tr("name="));
 }
 
 bool TextEditorWidget::save() {
@@ -318,7 +319,7 @@ const char* TextEditorWidget::format_title(char* buf, std::size_t cap) const {
     // to be shortened took the marker with it, and a modified file looked
     // saved (#74).
     std::snprintf(buf, cap, "%s %s%s", cfg_.title != nullptr ? cfg_.title : "EDIT",
-                  buf_.dirty() ? "*" : "", name != nullptr ? name + 1 : "(unsaved)");
+                  buf_.dirty() ? "*" : "", name != nullptr ? name + 1 : ui::tr("(unsaved)"));
     return buf;
 }
 

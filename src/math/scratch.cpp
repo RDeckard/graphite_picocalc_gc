@@ -35,6 +35,8 @@ const char* owner_name(Owner o) {
             return "stat_plot";
         case Owner::kRenderPool:
             return "render_pool";
+        case Owner::kHelp:
+            return "help";
     }
     return "?";
 }

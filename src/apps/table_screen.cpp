@@ -1,4 +1,5 @@
 #include "apps/table_screen.hpp"
+#include "ui/language.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -306,7 +307,7 @@ void TableScreen::render(gfx::Framebuffer& fb) {
         }
     }
     if (row_count_ == 0 && ask_mode()) {
-        font.draw_string(fb, 40, top_ + kRowsOff + 40, "ENTER adds a value", kGrayLine);
+        font.draw_string(fb, 40, top_ + kRowsOff + 40, ui::tr("ENTER adds a value"), kGrayLine);
     }
 
     // Detail / entry line (full precision for the selected row).

@@ -1,4 +1,5 @@
 #include "apps/dist_screen.hpp"
+#include "ui/language.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -328,7 +329,7 @@ void DistScreen::render(gfx::Framebuffer& fb) {
         font.draw_string(fb, 12, ry + 18, result_, kWhite);
     }
     if (msg_ != nullptr) {
-        font.draw_string(fb, 12, ry + 18, msg_, kRed);
+        font.draw_string(fb, 12, ry + 18, ui::tr(msg_), kRed);
     }
 
     ui::draw_hint_bar(fb, "L/R:CHANGE ENTER:EDIT/CALC ESC:BACK");

@@ -153,7 +153,9 @@ bool standby_due() {
     return false;
 }
 
-void suspend() {}
+void suspend(void (*before_resume)()) {
+    before_resume();
+}
 
 bool flush() {
     return true;

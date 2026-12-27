@@ -106,6 +106,9 @@ void before_standby(standby::Lights& resume) {
         g_settings.lcd_level = kLcdStep;
     }
     resume = {g_settings.lcd_level, g_settings.kbd_level};
+    // Both levels need restoring. A shutdown flush while dark must not
+    // sample the controller's clamped minimum as the user's brightness.
+    g_pending |= kLcd | kKeyboard;
     store();
     finish_saves();
 }
@@ -113,7 +116,7 @@ void before_standby(standby::Lights& resume) {
 void apply(uint8_t light) {
     const bool screen = light == kLcd;
     const auto level = screen ? g_settings.lcd_level : g_settings.kbd_level;
-    if (stm32_value(screen ? 0x85 : 0x8a, level) == level) {
+    if ((screen ? stm32_lcd(level) : stm32_value(0x8a, level)) == level) {
         g_pending &= ~light;
         g_visible = g_visible || screen;
     }
@@ -185,9 +188,9 @@ bool standby_due() {
            uptime_ms() - g_last_activity_ms >= g_settings.apd_minutes * 60'000U;
 }
 
-void suspend() {
+void suspend(void (*before_resume)()) {
     standby::Lights resume{};
-    const bool restored = standby::run(resume, before_standby);
+    const bool restored = standby::run(resume, before_standby, before_resume);
     // If the initial read failed, nothing was darkened. Leave the queue
     // alone. A lost restoration reply instead needs a paced retry.
     if (resume.lcd) {

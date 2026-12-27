@@ -1,0 +1,553 @@
+Graphite i18n 2 fr
+[ui]
+←→ Onglet  ↑↓ Défiler  ESC Retour
+[/]
+[functions]
+sin=Sinus (mode angle)
+cos=Cosinus (mode angle)
+tan=Tangente (mode ang.)
+asin=Arc sinus
+acos=Arc cosinus
+atan=Arc tangente
+log=Log base 10
+ln=Log népérien
+fac=Factorielle (ou n!)
+ncr=r parmi n
+npr=Permutations
+rand=Aléa dans [0, 1)
+round=Arrondi à n déc.
+min=Minimum de a et b
+max=Maximum de a et b
+deg=Radians en degrés
+rad=Degrés en radians
+sum=Somme de la liste
+prod=Produit des éléments
+length=Taille de la liste
+sort_asc=Tri croissant
+sort_desc=Tri décroissant
+cumsum=Sommes cumulées
+delta_list=Écarts successifs
+seq=Suite en liste
+range=Liste lo..hi, pas 1
+mean=Moyenne
+median=Médiane
+stdev=Écart type éch. (Sx)
+normal_pdf=Densité normale
+normal_cdf=P(lo<=X<=hi)
+normal_inv=CDF inverse
+t_pdf=Densité de Student
+t_cdf=t P(lo<=X<=hi)
+t_inv=CDF inverse de t
+chisq_pdf=Densité du khi²
+chisq_cdf=P(lo<=X<=hi)
+chisq_inv=CDF inverse du khi²
+f_pdf=Densité de F
+f_cdf=F P(lo<=X<=hi)
+f_inv=CDF inverse de F
+binomial_pmf=P(X=k)
+binomial_cdf=P(X<=k)
+poisson_pmf=P(X=k)
+poisson_cdf=P(X<=k)
+geometric_pmf=P(1er succès=k)
+geometric_cdf=P(X<=k)
+det=Déterminant
+inverse=Matrice inverse
+transpose=Transposée
+rref=Échelonnée réduite
+ref=Forme échelonnée
+rank=Rang matriciel
+identity=Identité n x n
+augment=Joindre les colonnes
+dim=Liste {lignes, cols}
+eigenvals=Valeurs propres
+eig=Val. propres (alias)
+eigenvec=Vect. propres en col
+solve=Zéro de f ou estim.
+dot=P. scalaire (listes)
+cross=Prod. vectoriel (3D)
+norm=Norme Euc./Frobenius
+convert=Conversion d'unités
+list2mat=Listes en colonnes
+mat2list=Colonnes en listes
+[/]
+[keys]
+#TOUCHES DE CALCUL
+F1 EDIT  Y=, PAR, POL, SEQ
+F2 WIN régler la fenêtre
+F3 MODE modes et menu de démarrage
+F4 TRC suivi (ouvre le graphe)
+F5 GRPH graphe <-> table
+F6 APPS lanceur (accueil)
+HOME retour à l'accueil
+ESC retour / annuler la saisie
+Alt+P capture (SD uniquement)
+#COMMANDES (sur HOME)
+help (?) aide, L change la langue
+standby veille jusqu'à ON/OFF
+poweroff arrêt complet
+  sauvegarder d'abord
+bootloader menu SD (F3 MODE)
+apps lanceur d'applis
+  (aussi F6 ou app)
+diag diagnostic
+files parcourir les fichiers
+  Sans SD au démarrage :
+  fichiers internes. Redémarrer
+  pour changer de disque.
+cas menu de calcul formel
+lists éditeur de listes
+stats statistiques
+  (ou list/stat)
+dist aide aux lois
+test inférence (ou infer)
+plot régler les graphes stats
+calc menu d'analyse du graphe
+py <stmt> exécuter une ligne
+  Python en gardant l'état
+cls vider l'écran,
+  garder l'historique
+clrhist vider l'historique
+#HOME
+↑ rappeler la dernière saisie
+↑↓ parcourir l'historique
+Alt/Ctrl+↑↓ défiler
+Alt+ENTER résultat décimal
+  ligne vide : convertir en
+  décimal le dernier résultat exact
+#GRAPH
+F4 TRC suivi oui/non
+F5 TBL table de valeurs
+Alt+F5 scinder graphe|table
+- / = zoom arrière / avant
+S / T ZStandard / ZTrig
+F ZoomFit (y ajusté aux courbes)
+Z ZoomStat (graphes stats)
+D / Q ZDecimal / ZSquare
+B ZBox (zoom à 2 coins)
+H Shade(lower,upper);
+Y= 'S' ombrer dessus/dessous
+L noms des axes oui/non
+←→ déplacer le curseur de suivi
+↑↓ courbe suivante (suivi)
+F6 CALC sauf en SEQ
+Zero/min/max : 2 bornes,
+puis une estimation. Intersect :
+2 courbes, puis une estimation.
+ENTER valide, ESC annule
+#TABLE
+↑↓ défiler par ligne
+←→ défiler par colonne
+ENTER ajouter une valeur (ASK)
+DEL ôter la ligne (ASK)
+F2 SETP régler la table
+Alt+F5 scinder graphe|table
+#SPLIT (graphe|table)
+F5 changer de volet
+Alt+F5 / ESC plein écran
+F4 suivi (côté graphe)
+suivi synchronisé à la ligne
+#ÉDITEURS (Y=, PAR, POLAR, SEQ)
+ENTER éditer le champ
+SPACE activer / désactiver
+DEL vider le champ
+F5 graphe
+#APPS (F6 ou commande apps)
+↑↓ choisir l'appli
+ENTER ouvrir (ou 1-9)
+ESC accueil
+dans une appli, ESC revient au
+lanceur, HOME à l'accueil
+#NOTEPAD (Apps > Notepad)
+flèches déplacer le curseur
+F2 SAVE  F3 LOAD  F4 NEW
+Enregistrer avant LOAD ou NEW.
+ESC quitter (2 fois
+  si non enregistré)
+notes en .txt dans
+/picocalc/notes
+#FILES (commande files)
+↑↓ choisir l'entrée
+ENTER ouvrir un dossier
+  ou un fichier dans
+  son appli
+←/ESC remonter d'un niveau
+  ESC à la racine
+  pour quitter
+HOME quitter à tout
+  niveau
+F2 CUT marquer pour déplacement
+F3 MOVE déplacer ici
+F4 REN renommer
+F5 MKDIR nouveau dossier
+DEL supprimer (confirmer,
+  dossiers vides
+  uniquement)
+#LIST EDITOR (commande lists)
+flèches changer de cellule
+ENTER/saisie éditer ou ajouter
+DEL ôter la ligne
+F6/F7 (Shift+F1/F2) trier
+F8 (Shift+F3) vider la liste
+#STATS (commande stats)
+↑↓ choisir la ligne
+←→ changer la valeur
+ENTER calcul (dernière ligne)
+résultats : ↑↓ défiler
+#DIST (commande dist)
+←→ loi / fonction
+ENTER éditer un paramètre
+DEL vider puis saisir
+ENTER calcul (dernière ligne)
+résultat -> ans, appel affiché
+#TEST (commande test)
+←→ parcourir tests / options
+ENTER éditer / calculer
+Source Data/Stats si possible
+#STAT PLOTS (commande plot)
+3 cases : nuage, ligne xy,
+histogramme, boîte, proba normale
+tracer avec les fonctions
+Z sur le graphe = ZoomStat
+#WINDOW / TABLE SETUP
+ENTER éditer la valeur
+DEL vider puis saisir
+#MODE (F3)
+←→ changer la valeur
+ENTER choisir ou redémarrer
+USB BOOTSEL pour flash USB
+Bootloader (SD) ouvre une fois
+  le menu des OS. Enregistrer
+  d'abord avec F2. Laisser
+  la carte du menu en place.
+[/]
+[syntax]
+#CASSE
+casse à respecter :
+fonctions, variables, commandes
+en minuscules
+#STOCKAGE
+expr->a stocke le résultat dans a
+a-z sauf e et i, plus theta
+#CONSTANTES
+pi, e (nombre d'Euler)
+e est fixe, 1e10 ou
+1E10 = notation scientifique
+#VARIABLES
+a-z sauf e et i, theta, ans
+ans = dernier résultat
+#FACTORIELLE
+n! ou fac(n)
+#DISPLAY
+MODE > Display: FLOAT/FIX/
+SCI/ENG (eng : exp. multiple de 3)
+expr>frac en fraction
+(dén. <= 10000), >dec en décimal
+#FORMES EXACTES
+Formes exactes en ambre :
+sqrt(8) donne 2√2,
+pi*2 donne 2π, 1/3 et
+sin(pi/3) = √3/2 en RAD.
+>dec ou Alt+ENTER.
+#ANGLE MODE
+MODE : RADIAN ou DEGREE
+pour la trigonométrie
+#GRAPH MODES
+MODE > Graph mode:
+FUNC / PARAM / POLAR / SEQ
+PARAM trace X1T(t), Y1T(t)
+sur Tmin..Tmax (voir WINDOW)
+POLAR trace r(theta) sur
+THmin..THmax, unité d'angle
+appliquée à theta
+SEQ trace u/v/w(n), ex.
+u(n)=u(n-1)+1, départ
+u(nMin), retards n-1, n-2
+MODE > Seq plot: TIME/WEB
+#ALIMENTATION
+Sur HOME, taper standby
+ou ON/OFF pour la veille.
+ON/OFF pour reprendre.
+settings règle éclairage et délai.
+Alt+, réduit, Alt+. augmente.
+Zéro éteint l'écran. BIOS officiel
+limité à 16. Réveil au dernier
+niveau visible.
+Alt+Space pour le clavier, éteint
+au départ, rétabli au réveil.
+F2 enregistre notes et scripts.
+Dès RD4, une modification non
+enregistrée peut bloquer l'arrêt.
+Tapez poweroff sur HOME
+ou maintenez ON/OFF.
+#HISTORIQUE
+↑ à vide : rappel
+↑↓ parcourt les saisies
+#LISTES (l1..l6)
+{1,2,3}->l1 stocke la liste
+l1+2*l2 terme à terme
+{1,2,3}+2 littéraux aussi
+range(1,9) liste 1..9
+range(0,1,.1) avec pas
+sum/prod/length(l) scalaire
+mean/median/stdev(l)
+args : l1..l6, range(...),
+{...} ou toute expr. de liste
+sort_asc(l1) tri sur place
+cumsum(l1), delta_list(l1)
+seq(x^2,x,1,10,1)->l1
+#LISTES NOMMÉES
+{1,2}->costs la crée
+(2-5 car., lettre en tête)
+utilisable comme l1
+éditeur : Alt+N créer, Alt+R
+renommer, Alt+X supprimer
+list(s) ouvre l'éditeur
+#STATS (stat)
+1-Var/2-Var sur l1..l6,
+fréquences en option (1-Var)
+10 régressions : Lin Quad
+Cubic Quart Ln Exp Pwr
+Logistic Sin Med-Med
+Store to met le modèle
+ajusté dans une case y
+#DISTRIBUTIONS (dist)
+normal, t, chisq, f:
+ _pdf, _cdf(lo,hi,..), _inv
+cdf = P(lo<=X<=hi), utiliser
+-1e99/1e99 pour les infinis
+inv : aire à gauche
+binomial, poisson,
+geometric: _pmf, _cdf(k..)
+k et n entiers requis
+signatures : onglet FUNC
+[/]
+[messages]
+(empty)|(vide)
+(no matching files)|(aucun fichier correspondant)
+(unsaved)|(non enregistré)
+Already here|Déjà ici
+Ans is read-only|Ans en lecture seule
+BIOS busy|BIOS occupé
+Bad SD menu|Menu SD invalide
+Bad arguments|Arguments invalides
+Bad bounds|Bornes invalides
+Bad convert value|Valeur invalide pour convert
+Bad exponent|Exposant invalide
+Bad identity size|Taille de la matrice unité invalide
+Bad list element|Élément de liste invalide
+Bad matrix exponent|Exposant de matrice invalide
+Bad matrix literal|Matrice mal formée
+Bad name|Nom invalide
+Bad name (2-5 chars a-z)|Nom invalide (2 à 5 lettres a-z)
+Bad order|Ordre invalide
+Bad range argument|Argument de range invalide
+Bad seq argument|Argument de seq invalide
+Bad seq range|Intervalle de seq invalide
+Bad seq step|Pas de seq invalide
+Bad solve bound|Borne de solve invalide
+Bad source|Source invalide
+Bad store target|Destination invalide
+Bad value|Valeur incorrecte
+Bad variable|Variable invalide
+Calculator data|Données de la calculatrice
+Cannot evaluate|Calcul impossible
+Cannot integrate|Intégration impossible
+Column length mismatch|Colonnes de longueurs différentes
+Complex eigenvalues|Valeurs propres complexes
+Complex lists not supported|Listes complexes non gérées
+Complex max 5000 cells|Complexes limités à 5000 valeurs
+Counts must be >=0|Effectifs négatifs interdits
+Cut|Coupé
+Delete failed|Échec de la suppression
+Deleted|Supprimé
+Dim mismatch|Dimensions incompatibles
+Dir not empty|Dossier non vide
+Domain error|Hors du domaine de définition
+ENTER adds a value|ENTER ajoute une valeur
+ENTER edit/toggle   ESC back to table|ENTER modifier    ESC retour à TABLE
+ENTER opens the OS menu on SD|ENTER ouvre le menu des OS sur SD
+ENTER reboots for USB flashing|ENTER redémarre pour flasher par USB
+Eigen limit is 10x10|Taille maximale pour eigen : 10x10
+Eigenvalues did not converge|Valeurs propres sans convergence
+Empty|Vide
+Empty column|Colonne vide
+Empty list|Liste vide
+Empty row|Ligne vide
+Enter an equation|Saisissez une équation
+Error|Erreur
+Exists|Existe déjà
+Exists or failed|Existe ou échec
+Expected (row, col)|(ligne, colonne) attendu
+Expected a list|Liste attendue
+Expected a matrix|Matrice attendue
+Expected a number|Nombre attendu
+Expected counts must be >0|Effectifs théoriques attendus >0
+Exponent out of range|Exposant hors limites
+Expression too complex|Expression trop complexe
+Expression too long|Expression trop longue
+F2: save first|F2 pour enregistrer
+F7:DIM to create|F7:DIM pour créer
+Failed|Échec
+First curve?|1re courbe ?
+Flash saves LCD and timeout.|Luminosité LCD et délai en flash.
+Flash write failed|Échec écriture flash
+Folder created|Dossier créé
+Freq must be int >= 0|Fréquence entière >= 0 requise
+Freq total too large|Somme des fréquences trop élevée
+Graph: plots draw with funcs;|Graph affiche courbes et données
+Guess?|Estimation ?
+Index out of range|Indice hors limites
+Into itself|Déplacement dans son propre dossier
+Key light starts off.|Clavier non éclairé au démarrage.
+LEFT/RIGHT change   ESC back|LEFT/RIGHT modifier    ESC retour
+Language not saved|Langue non mémorisée
+Left Bound?|À gauche ?
+List full (10000)|Liste pleine (10000)
+List full (5000)|Liste pleine (5000)
+List is empty|Liste vide
+List length mismatch|Listes de longueurs différentes
+List literal too long|Liste saisie trop longue
+List memory unavailable|Mémoire des listes indisponible
+List too long (max 10000)|Liste trop longue (max 10000)
+Loaded|Chargé
+Loaded (truncated)|Chargé en partie (texte tronqué)
+Lower Limit?|Borne inf. ?
+Matrix division: use ^-1|Division matricielle : utilisez ^-1
+Matrix is empty|Matrice vide
+Matrix literal too large|Matrice saisie trop grande
+Matrix not allowed here|Matrice interdite ici
+Matrix too large|Matrice trop grande
+Max 6 columns|6 colonnes au maximum
+Mode not saved|Mode non mémorisé
+Move failed|Échec du déplacement
+Moved|Déplacé
+Name in use|Nom déjà utilisé
+Name taken here|Ce nom existe déjà ici
+Name too long|Nom trop long
+Need 0<=x<=n|Il faut 0<=x<=n
+Need 0<=x<=n, 0<conf<1|Il faut 0<=x<=n, 0<conf<1
+Need 0<=x<=n, 0<p0<1|Il faut 0<=x<=n, 0<p0<1
+Need 0<conf<1|Il faut 0<conf<1
+Need 2-6 groups|Il faut 2 à 6 groupes
+Need >=2 columns|Au moins 2 colonnes
+Need >=2 rows|Au moins 2 lignes
+Need equal lists, k>=2|Listes de même taille, k>=2
+Need equal lists, n>=2|Listes de même taille, n>=2
+Need equal lists, n>=3|Listes de même taille, n>=3
+Need n>=2|Il faut n>=2
+Need n>=2 per group|Il faut n>=2 par groupe
+Need n>=2 per sample|Il faut n>=2 par échantillon
+Need n>=2 per sample, s>0|Il faut n>=2 par échantillon, s>0
+Need n>=2, s>0|Il faut n>=2, s>0
+Need n>=2, s>0, 0<conf<1|Il faut n>=2, s>0, 0<conf<1
+Need rows,cols (1-99)|Lignes,colonnes (1-99) attendues
+Need sigma>0, n>=1|Il faut sigma>0, n>=1
+Need sigma>0, n>=1, 0<conf<1|Il faut sigma>0, n>=1, 0<conf<1
+Need sigmas>0, n>=1|Il faut des sigma>0 et n>=1
+Need two lists|Deux listes requises
+New|Nouveau
+No SD card|Carte SD absente
+No SD menu|Menu SD absent
+No UF2 Loader|UF2 Loader absent
+No app for this|Aucune application associée
+No apps registered|Aucune application
+No curves. Press F1 for the editor.|Aucune courbe. F1 ouvre l'éditeur.
+No extremum found|Aucun extremum trouvé
+No function|Aucune fonction
+No functions. Press F1 for Y=.|Aucune fonction. F1 ouvre Y=.
+No intersection|Aucune intersection
+No matrix result|Aucun résultat matriciel
+No real solutions|Aucune solution réelle
+No result|Aucun résultat
+No solution|Aucune solution
+No solution found|Aucune solution trouvée
+No unique eigenvector|Vecteur propre non unique
+No zero in bounds|Aucun zéro entre les bornes
+Non-finite data|Données non finies
+Non-real list|Liste non réelle
+Non-real matrix|Matrice non réelle
+Non-real result|Résultat non réel
+Non-real variable|Variable non réelle
+Not a matrix|Matrice attendue
+Not enough data|Données insuffisantes
+Not square|Matrice non carrée
+Out of list memory|Mémoire des listes pleine
+Out of matrix memory|Mémoire des matrices pleine
+Parse error|Erreur de syntaxe
+Path too long|Chemin trop long
+Perfect fit (se=0)|Ajustement parfait (se=0)
+Pooled p is 0 or 1|p groupé vaut 0 ou 1
+Power off failed|Échec de l'arrêt
+Powering off...|Extinction...
+Read failed|Échec de la lecture
+Renamed|Renommé
+Right Bound?|À droite ?
+SD read failed|Lecture SD échouée
+Same curve|Même courbe
+Save failed|Échec de sauvegarde
+Saved|Enregistré
+Screenshot failed|Échec de la capture
+Second curve?|2e courbe ?
+Settings not saved|Réglages non sauvés
+Shots folder full|Dossier plein
+Singular matrix|Matrice singulière
+Sort needs PSRAM|Tri impossible sans PSRAM
+Source gone|Source introuvable
+Stat plot has no data.|Aucune donnée à tracer.
+Store target mismatch|Destination incompatible
+Store target needs a list|La destination exige une liste
+Syntax error|Erreur de syntaxe
+Syntax error in seq formula|Erreur de syntaxe dans seq
+Tap ON/OFF again to resume.|ON/OFF à nouveau pour reprendre.
+Tap ON/OFF for standby.|Appui bref sur ON/OFF pour la veille
+Too big to edit|Fichier trop gros pour l'éditeur
+Too complex|Trop complexe
+Too deeply nested|Trop de niveaux imbriqués
+Too long|Trop long
+Too many list terms|Trop de termes dans la liste
+Too many lists (20)|Trop de listes (20)
+Too many named lists|Trop de listes nommées
+Undefined at point|Non défini en ce point
+Undefined in interval|Non défini sur cet intervalle
+Undefined result|Résultat indéfini
+Undefined slope|Pente indéfinie
+Units don't match|Unités incompatibles
+Unknown mode|Mode inconnu
+Unknown unit|Unité inconnue
+Unsaved! F2 saves, ESC again discards|F2 sauver   ESC quitter sans sauver
+Upper Limit?|Borne sup. ?
+Values must be finite|Valeurs finies requises
+Variables are lowercase a-z|Variables en minuscules de a à z
+Z on graph = ZoomStat|Z sur le graphe active ZoomStat
+ZBox: corner 1  ENTER set / ESC|ZBox coin 1  ENTER fixer / ESC
+ZBox: corner 2  ENTER zoom / ESC|ZBox coin 2  ENTER zoom / ESC
+Zero within-group variance|Variance intragroupe nulle
+augment needs two matrices|augment exige deux matrices
+convert needs (value, from, to)|convert(valeur,source,destination)
+delete dir?|Effacer dossier ?
+delete file?|Effacer fichier ?
+e is reserved (Euler's e)|e est réservé (nombre d'Euler)
+empty input|Saisie vide
+flash unavailable|flash indisponible
+i is reserved (imaginary unit)|i est réservé (unité imaginaire)
+interpreter unavailable|Interpréteur indisponible
+l1-l6 are fixed|l1 à l6 sont fixes
+list2mat takes l1-l6 args|list2mat attend l1 à l6
+lower curve?|courbe du bas ?
+mat2list needs ([A], l1, ...)|mat2list attend ([A], l1, ...)
+n must be an integer|n doit être entier
+name=|nom=
+newdir=|nouveau dossier=
+no SD card|carte SD absente
+norm takes one list|norm attend une liste
+read error|erreur de lecture
+rename=|renommer=
+solve needs (expr, var, guess) or (expr, var, lo, hi)|solve(expr,var,x0) ou (...,min,max)
+solve var must be a-z (not e/i) or theta|solve attend a-z (sauf e,i) ou theta
+type help for docs|Tapez help pour l'aide
+unexpected trailing input|Texte inattendu après l'expression
+upper curve?|courbe du haut ?
+usage: py <statement>|Syntaxe : py <instruction>
+x values are constant|Toutes les valeurs de x sont égales
+x, n must be integers|x et n doivent être entiers
+[/]

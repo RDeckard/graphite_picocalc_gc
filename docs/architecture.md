@@ -78,15 +78,15 @@ Keep USB logging and allocation off the display core.
 
 ## Storage
 
-Graphite always uses internal flash for power and MODE preferences.
+Graphite keeps language, power and MODE preferences in internal flash.
 At startup it selects one store for user data. With a card present, use
 SD. Without one, use the internal volume. A card error must surface to
 the caller. Insertion and removal never migrate or redirect a session's
 files. Screenshots and the return to UF2 Loader require mounted SD
 storage even during an internal session.
 
-The firmware keeps power and MODE preferences as private attributes
-on the root of its LittleFS volume. The first 4 KiB sector holds the
+The firmware stores these preferences as private attributes on the
+root of its LittleFS volume. The first 4 KiB sector holds the
 `GRAPHFS1` owner marker and the `MOUNTED1` completion marker. Unknown
 contents prevent automatic formatting. See `src/platform/flash_store.cpp`
 and `src/platform/flash_device.hpp` for the layout.
@@ -105,6 +105,15 @@ The [SD packaging tool](../tools/package_sd.py) declares Graphite's
 internal volume to UF2 Loader. Keep the firmware layout and declaration
 in sync. An empty volume and a restored backup are distinct installation
 outcomes. See [Storage](../USAGE.md#storage).
+
+The SD package marks support for a boot menu language hint with
+`PCLANG1` and a NUL in bytes 288–295 of the final UF2 block, outside
+the payload. The firmware reads this one-time hint before the PSRAM
+test reuses watchdog scratch register 1. See
+[`take_menu_language()`](../src/platform/boot_menu.cpp). LittleFS
+attribute 3 stores a HELP choice as `en` or `fr`. A menu default uses
+`EN` or `FR` so a later OS switch can replace it. An unset attribute
+defaults to English. Loading a translation never changes this setting.
 
 ## Errors and diagnostics
 

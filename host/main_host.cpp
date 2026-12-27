@@ -26,6 +26,7 @@
 #include "platform/sd_apps.hpp"
 #include "gfx/framebuffer.hpp"
 #include "ui/chrome.hpp"
+#include "ui/language.hpp"
 #include "ui/screen_manager.hpp"
 #include "ui/screenshot.hpp"
 #include "math/lists.hpp"
@@ -33,6 +34,7 @@
 #include "math/named_lists.hpp"
 #include "apps/files_screen.hpp"
 #include "apps/graph_model.hpp"
+#include "apps/help_screen.hpp"
 #include "apps/home_screen.hpp"
 #include "apps/notepad_screen.hpp"
 #include "apps/program_screen.hpp"
@@ -221,6 +223,8 @@ int main(int argc, char** argv) {
     (void)math::matrices().load(platform::storage());
     (void)math::load_ans(platform::storage());
     (void)platform::power::load();
+    ui::load_language();
+    apps::help_screen().refresh_language();
 
     register_builtin_apps();
     // Tier 2: a directory under <root>/apps/ with an app.txt is a launcher

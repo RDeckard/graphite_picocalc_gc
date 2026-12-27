@@ -1,4 +1,5 @@
 #include "ui/screenshot.hpp"
+#include "ui/language.hpp"
 
 #include <cstdio>
 
@@ -140,7 +141,7 @@ bool take_screenshot(const ScreenManager& mgr) {
                 static_cast<unsigned long>(platform::uptime_ms() - t0));
 
     char text[24];
-    std::snprintf(text, sizeof(text), "Saved shot%04d.png", n);
+    std::snprintf(text, sizeof(text), "%s shot%04d.png", tr("Saved"), n);
     show_notice(screen, text, true);
     return true;
 }

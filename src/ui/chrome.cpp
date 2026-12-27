@@ -1,4 +1,5 @@
 #include "ui/chrome.hpp"
+#include "ui/language.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -83,7 +84,7 @@ constexpr uint32_t kNoticeMs = 2'500;
 }  // namespace
 
 void set_notice(const char* text, bool ok) {
-    std::snprintf(g_notice, sizeof(g_notice), "%s", text != nullptr ? text : "");
+    std::snprintf(g_notice, sizeof(g_notice), "%s", ui::tr(text));
     g_notice_ok = ok;
     g_notice_since_ms = platform::uptime_ms();
 }

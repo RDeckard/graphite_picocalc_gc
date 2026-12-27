@@ -1,4 +1,5 @@
 #include "apps/table_setup.hpp"
+#include "ui/language.hpp"
 
 #include <cstdio>
 #include <cstdlib>
@@ -143,8 +144,8 @@ void TableSetupScreen::render(gfx::Framebuffer& fb) {
         }
     }
 
-    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 8, "ENTER edit/toggle   ESC back to table",
-                     kGrayLine);
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 8,
+                     ui::tr("ENTER edit/toggle   ESC back to table"), kGrayLine);
 
     const int sk = platform::kScreenH - 20;
     fb.fill_rect(0, sk, platform::kScreenW, 20, ui::kBarBg);

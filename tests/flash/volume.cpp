@@ -6,6 +6,8 @@
 
 #include "platform/flash_device.hpp"
 #include "platform/flash_store.hpp"
+#include "ui/chrome.hpp"
+#include "ui/language.hpp"
 
 using namespace platform::flash;
 using namespace platform::flash::device;
@@ -48,6 +50,50 @@ bool change(uint32_t off, const void* src) {
 }
 }  // namespace platform::flash::device
 
+// Only the notice sink is mocked. Use the same language code and LittleFS
+// attributes as the firmware, including the write counter above.
+void ui::set_notice(const char*, bool) {
+    std::abort();
+}
+
+static void check_language() {
+    using platform::MenuLanguage;
+    const auto check = [](const char* expected) {
+        char data[2]{};
+        assert(get(Preference::kLanguage, data, sizeof(data)) == 2);
+        assert(std::memcmp(data, expected, sizeof(data)) == 0);
+    };
+    int before = operations;
+    ui::load_language();
+    assert(ui::prefers_english());
+    ui::load_language(MenuLanguage::kEnglish);
+    assert(ui::prefers_english() && operations == before);
+
+    ui::load_language(MenuLanguage::kFrench);
+    check("FR");
+    before = operations;
+    ui::load_language();
+    assert(!ui::prefers_english());
+    ui::load_language(MenuLanguage::kFrench);
+    assert(!ui::prefers_english() && operations == before);
+    ui::load_language(MenuLanguage::kEnglish);
+    check("EN");
+    ui::load_language();
+    assert(ui::prefers_english());
+
+    ui::toggle_language();
+    check("fr");
+    before = operations;
+    ui::load_language(MenuLanguage::kEnglish);
+    assert(!ui::prefers_english() && operations == before);
+    ui::toggle_language();
+    check("en");
+    before = operations;
+    ui::load_language(MenuLanguage::kFrench);
+    assert(ui::prefers_english() && operations == before);
+    std::puts("PASS language defaults, HELP choices and unchanged flash on restart");
+}
+
 static const char* const file = "/picocalc/list.dat";
 static uint8_t chunk_data[2048];
 static const uint8_t old[] = {7, 42, 33};
@@ -80,6 +126,10 @@ int main(int argc, char** argv) {
         return 0;
     }
     assert(mount() && ready());
+    if (argc == 2 && !std::strcmp(argv[1], "language")) {
+        check_language();
+        return 0;
+    }
     assert(mkdir("/picocalc") && mkdir("/picocalc"));
     assert(missing(file));
     assert(write(file, old, sizeof(old)));

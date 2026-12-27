@@ -12,6 +12,13 @@ namespace {
 struct Controller {
     bool compatible = true;
     bool supports_zero = false;
+    int lcd_capability = 0;
+    int timer_capability = 0;
+    int lcd_ack = 0x0029;
+    int lcd_probes = 0;
+    int timer_probes = 0;
+    int blank_register = 0;
+    int off_register = 0;
     bool pin_available = true;
     bool stuck_high = false;
     bool lose_arm_reply = false;
@@ -24,12 +31,17 @@ struct Controller {
     int lcd = 128;
     int keyboard = 64;
     int state = 0xd0;
+    int panels = 0;
     int waits = 0;
     int fifo = 0;
     int writes = 0;
     int checks = 0;
     int reads_until_press = 0;
     int failed_fifo = 0;
+    int shutdown_state = 0xd8;
+    int lost_probes = 0;
+    int wake_checks = 0;
+    bool veto = false;
     uint32_t now = 0;
     uint32_t last_fifo = 0;
 } board;
@@ -45,11 +57,46 @@ int stm32_exchange(uint8_t reg, uint8_t arg) {
     assert(++b.checks < 120);  // Detect accidental infinite waits
     b.now += 25;
     switch (reg) {
+        case 0x94:
+            if (arg == 0x64) {
+                b.shutdown_state = 0xd8;
+            } else if (arg == 0x61) {
+                b.shutdown_state = 0xd9;
+            } else {
+                assert(b.shutdown_state == 0xda);
+                assert(!b.display && b.lcd == 0 && b.keyboard == 0 && !b.pin_in_use);
+                assert(arg == (b.veto ? 0x63 : 0x62));
+                b.shutdown_state = b.veto ? 0xd9 : 0xdb;
+            }
+            return (b.shutdown_state << 8) | 0x14;
+        case 0x14:
+            if (b.lost_probes > 0) {
+                --b.lost_probes;
+                return -1;
+            }
+            return (b.shutdown_state << 8) | 0x14;
+        case 0x29:
+            ++b.lcd_probes;
+            return b.lcd_capability;
+        case 0x28:
+            ++b.timer_probes;
+            return b.timer_capability;
+        case 0xa9:
+            assert(b.lcd_capability == 0xb029 && arg == 0);
+            b.blank_register = reg;
+            ++b.writes;
+            b.lcd = 0;
+            return b.lcd_ack;
+        case 0xa8:
         case 0x8e:
+            b.off_register = reg;
             assert(arg == 2 && b.display && !b.pin_in_use);
             ++b.writes;
             return b.lose_off_reply ? -1 : 0x010e;
         case 0x85:
+            if (!arg) {
+                b.blank_register = reg;
+            }
             if (arg && b.reject_restore) {
                 return -1;
             }
@@ -131,6 +178,7 @@ void release_pin() {
     board.pin_in_use = false;
 }
 void panel(bool on) {
+    ++board.panels;
     assert(board.display != on);
     if (!on) {
         assert(board.keyboard == 0 && (board.lcd == 0 || board.lcd == 16));
@@ -146,6 +194,16 @@ void wait_for_pin() {
 }
 }  // namespace standby::io
 }  // namespace platform
+
+// Even if the cutoff never happens, no light should be restored before
+// the application has decided whether to accept the request.
+static void check_wake() {
+    assert(!board.display && !board.pin_in_use && !board.lcd && !board.keyboard);
+    ++board.wake_checks;
+    if (platform::standby::shutdown_requested(true)) {
+        platform::standby::answer_shutdown(!board.veto);
+    }
+}
 
 int main() {
     platform::standby::Lights lights{};
@@ -195,7 +253,52 @@ int main() {
         board = {};
         board.lose_off_reply = i != 0;
         platform::standby::power_off();
-        assert(board.checks == 1 && board.writes == 1 && board.now >= 7000);
+        assert(board.checks == 2 && board.writes == 1 && board.now >= 7000);
+    }
+    // Each probe must match both bytes. Neither capability implies the other.
+    const int lcd_replies[] = {0xb029, 0xb028, 0xb129, 0xa228, 0, -1};
+    const int timer_replies[] = {0xa228, 0xa229, 0xa328, 0xb029, 0, -1};
+    for (int lcd : lcd_replies) {
+        for (int timer : timer_replies) {
+            board = {};
+            board.lcd_capability = lcd;
+            board.timer_capability = timer;
+            assert(platform::standby::run(lights));
+            assert(board.lcd_probes == 1 && board.timer_probes == 0);
+            assert(board.blank_register == (lcd == 0xb029 ? 0xa9 : 0x85));
+            assert(board.lcd == 128 && board.keyboard == 64);
+            board.lose_off_reply = true;
+            board.writes = 0;
+            platform::standby::power_off();
+            assert(board.timer_probes == 1 && board.writes == 1);
+            assert(board.off_register == (timer == 0xa228 ? 0xa8 : 0x8e));
+        }
+    }
+    const int bad_replies[] = {-1, 0x0005, 0x1029};
+    for (int reply : bad_replies) {
+        board = {};
+        board.lcd_capability = 0xb029;
+        board.lcd_ack = reply;
+        // A bad reply aborts standby. run() reports successful restoration.
+        assert(platform::standby::run(lights));
+        assert(board.panels == 0 && board.waits == 0);
+        assert(board.blank_register == 0xa9 && board.writes == 2);
+        assert(board.lcd == 128 && board.keyboard == 64 && board.display);
+    }
+    for (int i = 0; i < 4; ++i) {
+        board = {};
+        assert(!platform::standby::shutdown_requested(true));
+        assert(board.shutdown_state == 0xd9);
+        board.pin_available = i != 1;
+        board.veto = i == 2;
+        if (i != 3) {
+            board.shutdown_state = 0xda;
+        }
+        board.lost_probes = i == 1 ? 2 : 0;
+        assert(platform::standby::run(lights, nullptr, check_wake));
+        assert(board.wake_checks == 1 && board.lost_probes == 0);
+        assert(board.shutdown_state == (i < 2 ? 0xdb : 0xd9));
+        assert(board.display && board.lcd == 128 && board.keyboard == 64);
     }
     std::puts("Standby and power-off tests passed");
 }

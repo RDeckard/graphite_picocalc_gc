@@ -1,4 +1,5 @@
 #include "apps/stats_screen.hpp"
+#include "ui/language.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -416,7 +417,7 @@ void StatsScreen::render(gfx::Framebuffer& fb) {
         font.draw_string(fb, 12, hint_y + 20, "Computing...",
                          platform::Color::from_rgb(255, 200, 0));
     } else if (msg_ != nullptr) {
-        font.draw_string(fb, 12, hint_y + 20, msg_, kRed);
+        font.draw_string(fb, 12, hint_y + 20, ui::tr(msg_), kRed);
     }
 
     ui::draw_hint_bar(fb, "L/R:CHANGE ENTER:CALC ESC:BACK");

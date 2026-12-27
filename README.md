@@ -90,6 +90,10 @@ already in flash. The first upgrade from the SD-only version starts with
 an empty internal volume. Your files stay on the card. Set your preferences
 again in `settings` and **F3 MODE**.
 
+For French help and messages, copy [i18n.fr.txt](help/i18n.fr.txt) to
+`/Graphite/i18n.fr.txt` on the card. Type `help` at Home, press **Enter**
+and use **L** to [choose the language](USAGE.md).
+
 **Standalone USB installation** is separate. Follow the
 [USB instructions](docs-site/getting-started/build-and-flash.md#standalone-usb-installation)
 only on devices without UF2 Loader.

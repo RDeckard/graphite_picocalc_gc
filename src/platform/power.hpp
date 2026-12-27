@@ -14,9 +14,9 @@ constexpr uint8_t kKbdStep = 32;
 constexpr uint8_t kKbdMax = 224;
 
 struct Settings {
-    uint8_t lcd_level = 192;   // Same effective boot level as the old request for 200.
-    uint8_t kbd_level = 0;     // Session only, including ordinary wake.
-    uint16_t apd_minutes = 5;  // Standby timeout, 0 = never.
+    uint8_t lcd_level = kLcdStep;  // Until a visible preference is loaded.
+    uint8_t kbd_level = 0;         // Session only, including ordinary wake.
+    uint16_t apd_minutes = 5;      // Standby timeout, 0 = never.
 };
 
 Settings& settings();
@@ -30,7 +30,8 @@ void request_refresh();
 bool tick();
 void note_activity();
 bool standby_due();
-void suspend();
+// A wake can mean either resume or shutdown. Check before restoring the lights.
+void suspend(void (*before_resume)());
 
 // Internal flash stores LCD and idle timeout. Key lighting is session-only.
 // Flush on explicit exits, even before the normal settling interval.

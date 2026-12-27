@@ -12,8 +12,9 @@ for module in lfs2 lfs2_util; do
 done
 for board in 0 1; do
     "${CXX:-c++}" -std=c++17 "${opts[@]}" -DPICOCALC_PICO2="$board" -Isrc \
-        tests/flash/volume.cpp src/platform/flash_store.cpp "$tmp"/*.o -o "$tmp/test"
+        tests/flash/volume.cpp src/platform/flash_store.cpp src/ui/language.cpp "$tmp"/*.o -o "$tmp/test"
     "$tmp/test"
+    "$tmp/test" language
     "$tmp/test" foreign
     for writes in 0 1 4 17 42 100 200 300; do
         "$tmp/test" "$writes"

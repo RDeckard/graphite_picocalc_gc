@@ -1,4 +1,5 @@
 #include "ui/prompt_line.hpp"
+#include "ui/language.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -22,7 +23,7 @@ void PromptLine::close() {
 }
 
 void PromptLine::set_error(const char* msg) {
-    std::snprintf(error_, sizeof(error_), "%s", msg != nullptr ? msg : "");
+    std::snprintf(error_, sizeof(error_), "%s", ui::tr(msg));
 }
 
 bool PromptLine::on_key(const platform::KeyEvent& ev, bool* submitted, bool* cancelled) {

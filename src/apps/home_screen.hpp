@@ -120,6 +120,7 @@ private:
     bool handle_mode_command(const char* arg);
     void format_modes(char* buf, size_t buf_len) const;
     int visible_count() const;
+    const char* display_result(const Entry& e, bool newest) const;
     int result_max_scroll() const;  // Max LEFT/RIGHT pan offset for result_full_
     // Draw the newest result_full_ as a horizontally-pannable one-line window
     // with leading/trailing ellipses when clipped (LEFT/RIGHT pan it).

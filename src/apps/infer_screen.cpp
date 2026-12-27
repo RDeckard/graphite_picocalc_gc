@@ -1,4 +1,5 @@
 #include "apps/infer_screen.hpp"
+#include "ui/language.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -656,7 +657,7 @@ void InferScreen::render(gfx::Framebuffer& fb) {
 
     if (msg_ != nullptr) {
         const int my = kTopY + nrows * kRowH + 6;
-        font.draw_string(fb, 10, my, msg_, kRed);
+        font.draw_string(fb, 10, my, ui::tr(msg_), kRed);
     }
 
     ui::draw_hint_bar(fb, "L/R:CHANGE ENTER:EDIT/CALC ESC:BACK");

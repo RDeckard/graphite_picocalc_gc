@@ -27,8 +27,13 @@
 //     from kCompute because list_expr *calls* listops (see list_expr.cpp),
 //     so a listops buffer can be live while list_expr's own buffers are.
 //
-// Invariant (must hold for correctness): within kCompute, only one of the
-// four owners touches the region at a time. If a future change makes one of
+// HelpScreen also borrows kCompute, from activation to deactivation only.
+// It is modal: HOME, calculation and serial injection all leave HELP
+// before evaluating expressions or building layouts. Screenshots use
+// io_scratch and the strip buffers instead.
+//
+// Invariant (must hold for correctness): within kCompute, only one
+// owner touches the region at a time. If a future change makes one of
 // them call another (e.g. list_expr calling a stats reduction), that call
 // must either not hold a kCompute buffer live across it, or the callee must
 // move to its own region. A debug owner-guard enforcing this is a
@@ -67,6 +72,7 @@ enum class Owner : std::uint8_t {
     kCas,
     kStatPlot,
     kRenderPool,
+    kHelp,
 };
 
 #ifndef NDEBUG

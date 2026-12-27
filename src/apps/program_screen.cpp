@@ -1,4 +1,5 @@
 #include "apps/program_screen.hpp"
+#include "ui/language.hpp"
 
 #include <cstdio>
 
@@ -137,7 +138,7 @@ bool ProgramScreen::prepare_run() {
 
     if (!scripting::python().init()) {
         last_run_ok_ = false;
-        std::snprintf(header_, sizeof(header_), "interpreter unavailable");
+        std::snprintf(header_, sizeof(header_), "%s", ui::tr("interpreter unavailable"));
         return false;
     }
     scripting::python().set_output_callback(&log_output);

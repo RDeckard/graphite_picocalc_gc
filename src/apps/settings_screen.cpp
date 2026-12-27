@@ -1,4 +1,5 @@
 #include "apps/settings_screen.hpp"
+#include "ui/language.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -134,15 +135,17 @@ void SettingsScreen::render(gfx::Framebuffer& fb) {
                          kGreen);
     }
 
-    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 8, "LEFT/RIGHT change   ESC back",
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 8, ui::tr("LEFT/RIGHT change   ESC back"),
                      kGrayLine);
-    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 28, "Tap ON/OFF for standby.", kGrayLine);
-    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 44, "Tap ON/OFF again to resume.",
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 28, ui::tr("Tap ON/OFF for standby."),
+                     kGrayLine);
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 44, ui::tr("Tap ON/OFF again to resume."),
                      kGrayLine);
 
-    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 68, "Flash saves LCD and timeout.",
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 68, ui::tr("Flash saves LCD and timeout."),
                      kGrayLine);
-    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 84, "Key light starts off.", kGrayLine);
+    font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 84, ui::tr("Key light starts off."),
+                     kGrayLine);
 
     const char* const keys[6] = {"", "", "", "", "", ""};
     ui::draw_softkeys(fb, keys);

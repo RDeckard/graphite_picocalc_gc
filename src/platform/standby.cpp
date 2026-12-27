@@ -59,7 +59,7 @@ int command(uint8_t cmd) {
 }
 
 int darken() {
-    const int level = value(kLcd | kWrite);
+    const int level = stm32_lcd(0);
     // The stock firmware clamps a request for zero to its minimum.
     if ((level != 0 && level != 16) || value(kKeyboard | kWrite) != 0) {
         return -1;
@@ -193,6 +193,12 @@ bool shutdown_requested(bool wake) {
     g_probed = true;
     g_checked = now;
     int state = value(kShutdown);
+    // A missed reply just after wake must not look like a short press.
+    // Bound the retries so a disconnected controller cannot trap us in the dark.
+    for (unsigned attempt = 1; wake && g_registered && state < 0 && attempt < 3; ++attempt) {
+        io::delay_ms(10);
+        state = value(kShutdown);
+    }
     if (!g_registered && state >= kAvailable && state <= kShutdownPending) {
         // A Pico-only reset can leave an armed GP9 and a stale request.
         state = value(kShutdown | kWrite, kDisarm);
@@ -236,11 +242,13 @@ void power_off() {
     // Stock 1.7 clamps a two-second request to six seconds. Even if the
     // reply is lost, the controller may be counting down. Keep the bus
     // and SD idle for the full interval and never resend the command.
-    stm32_exchange(kOff | kWrite, 2);
+    // Timer support is independent of the LCD and long-press protocols.
+    const uint8_t reg = value(0x28) == 0xa2 ? 0x28 : kOff;
+    stm32_exchange(reg | kWrite, 2);
     io::delay_ms(7000);
 }
 
-bool run(Lights& resume, void (*before_sleep)(Lights&)) {
+bool run(Lights& resume, void (*before_sleep)(Lights&), void (*before_resume)()) {
     const int lcd = value(kLcd);
     const int kbd = value(kKeyboard);
     if (lcd < 0 || kbd < 0) {
@@ -259,10 +267,13 @@ bool run(Lights& resume, void (*before_sleep)(Lights&)) {
         } else {
             wait_for_key(minimum);
         }
+        if (before_resume) {
+            before_resume();
+        }
         io::panel(true);
     }
     // Try both writes even if the first one fails.
-    const int screen = value(kLcd | kWrite, resume.lcd);
+    const int screen = stm32_lcd(resume.lcd);
     const int keys = value(kKeyboard | kWrite, resume.keyboard);
     return screen == resume.lcd && keys == resume.keyboard;
 }

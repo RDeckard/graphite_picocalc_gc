@@ -71,16 +71,16 @@ to select the SYNTAX tab.
 - `At home, type standby or`
 - `tap ON/OFF to pause.`
 - `Tap ON/OFF to resume.`
-- `Use settings to adjust`
-- `brightness and timeout.`
+- `settings sets lights and timeout.`
 - `Alt+, dims. Alt+. brightens.`
-- `Flash saves LCD and timeout.`
-- `Alt+Space lights the keys.`
-- `Key light starts off and`
-- `resumes after standby.`
+- `LCD off is temporary. Stock BIOS`
+- `stops at 16. Wake restores the`
+- `last visible level.`
+- `Alt+Space changes key lighting.`
+- `Keys start unlit, resume on wake.`
 - `F2 saves notes and scripts.`
-- `With RD4, unsaved edits can`
-- `cancel a shutdown.`
+- `Unsaved edits can block shutdown`
+- `with a compatible BIOS (RD4+).`
 - `Type poweroff at home`
 - `or hold ON/OFF.`
 

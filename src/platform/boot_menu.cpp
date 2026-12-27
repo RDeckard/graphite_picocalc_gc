@@ -1,5 +1,8 @@
 #include "platform/boot_menu.hpp"
 
+#include "hardware/watchdog.h"
+#include "pico/binary_info.h"
+
 #include "platform/power.hpp"
 #include "platform/sd_card.hpp"
 #include "platform/standby.hpp"
@@ -19,6 +22,25 @@ bool read_block(void* ctx, uint8_t* dest) {
 }
 
 }  // namespace
+
+MenuLanguage take_menu_language() {
+    // tools/package_sd.py advertises this feature only for supporting builds.
+    bi_decl_if_func_used(bi_program_feature("Graphite PCLANG1"));
+    if (watchdog_hw->scratch[1] != 0x50434c31u) {
+        return MenuLanguage::kNone;
+    }
+    const auto value = watchdog_hw->scratch[2];
+    watchdog_hw->scratch[1] = 0;
+    watchdog_hw->scratch[2] = 0;
+    switch (value) {
+        case 0x4c31656eu:
+            return MenuLanguage::kEnglish;
+        case 0x4c316672u:
+            return MenuLanguage::kFrench;
+        default:
+            return MenuLanguage::kNone;
+    }
+}
 
 BootMenuError reboot_sd_menu() {
     if (!pc_menu_mapped()) {

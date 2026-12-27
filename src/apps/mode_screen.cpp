@@ -1,4 +1,5 @@
 #include "apps/mode_screen.hpp"
+#include "ui/language.hpp"
 
 #include <cstdio>
 
@@ -177,9 +178,9 @@ void ModeScreen::render(gfx::Framebuffer& fb) {
                          kGreen);
     }
 
-    const char* hint = selected_ == kRowBootMenu ? "ENTER opens the OS menu on SD"
-                       : selected_ == kRowReboot ? "ENTER reboots for USB flashing"
-                                                 : "LEFT/RIGHT change   ESC back";
+    const char* hint = selected_ == kRowBootMenu ? ui::tr("ENTER opens the OS menu on SD")
+                       : selected_ == kRowReboot ? ui::tr("ENTER reboots for USB flashing")
+                                                 : ui::tr("LEFT/RIGHT change   ESC back");
     font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 8, hint, kGrayLine);
 
     const char* const keys[6] = {"", "", "", "", "", ""};

@@ -1,4 +1,5 @@
 #include "apps/files_screen.hpp"
+#include "ui/language.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -157,12 +158,12 @@ bool FileBrowserScreen::ascend() {
 }
 
 void FileBrowserScreen::set_status(const char* msg) {
-    std::snprintf(status_, sizeof(status_), "%s", msg != nullptr ? msg : "");
+    std::snprintf(status_, sizeof(status_), "%s", ui::tr(msg));
     status_is_error_ = false;
 }
 
 void FileBrowserScreen::set_error(const char* msg) {
-    std::snprintf(status_, sizeof(status_), "%s", msg != nullptr ? msg : "");
+    std::snprintf(status_, sizeof(status_), "%s", ui::tr(msg));
     status_is_error_ = true;
 }
 
@@ -298,12 +299,12 @@ void FileBrowserScreen::begin_rename() {
         return;
     }
     prompt_kind_ = Prompt::kRename;
-    prompt_.open("rename=", e->name);
+    prompt_.open(ui::tr("rename="), e->name);
 }
 
 void FileBrowserScreen::begin_new_folder() {
     prompt_kind_ = Prompt::kNewFolder;
-    prompt_.open("newdir=");
+    prompt_.open(ui::tr("newdir="));
 }
 
 void FileBrowserScreen::begin_delete() {
@@ -315,7 +316,10 @@ void FileBrowserScreen::begin_delete() {
     // Confirm-gated (D55). A typed y/n rather than a second keypress:
     // deletion is the one irreversible action here, so it should not be
     // reachable by a repeated stray press of the same key.
-    prompt_.open(e->is_dir ? "delete dir? y/n " : "delete file? y/n ");
+    char question[ui::PromptLine::kMaxLabel];
+    std::snprintf(question, sizeof(question), "%s y/n ",
+                  ui::tr(e->is_dir ? "delete dir?" : "delete file?"));
+    prompt_.open(question);
 }
 
 void FileBrowserScreen::do_delete() {
@@ -530,12 +534,13 @@ void FileBrowserScreen::render(gfx::Framebuffer& fb) {
 
     if (count_ < 0) {
         font.draw_string(fb, 8, kTopY,
-                         platform::storage().mounted()    ? "read error"
-                         : platform::storage().internal() ? "flash unavailable"
-                                                          : "no SD card",
+                         platform::storage().mounted()    ? ui::tr("read error")
+                         : platform::storage().internal() ? ui::tr("flash unavailable")
+                                                          : ui::tr("no SD card"),
                          kRed);
     } else if (count_ == 0) {
-        font.draw_string(fb, 8, kTopY, ext_filter_ != nullptr ? "(no matching files)" : "(empty)",
+        font.draw_string(fb, 8, kTopY,
+                         ext_filter_ != nullptr ? ui::tr("(no matching files)") : ui::tr("(empty)"),
                          kGrayLine);
     }
 

@@ -1,5 +1,6 @@
 #include "apps/home_screen.hpp"
 #include "platform/system.hpp"  // §9 probe
+#include "ui/language.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -213,9 +214,18 @@ void HomeScreen::push_entry(const char* expr, const char* result, ResultKind kin
     result_scroll_ = 0;
 }
 
+const char* HomeScreen::display_result(const Entry& e, bool newest) const {
+    // Translate diagnostics only at display time. Keep history and program output verbatim.
+    const char* text = newest ? result_full_ : e.result;
+    return e.kind == ResultKind::kError && std::strncmp(e.expr, "py ", 3) != 0 ? ui::tr(text)
+                                                                               : text;
+}
+
 int HomeScreen::result_max_scroll() const {
     const int win = (platform::kScreenW - 8) / gfx::main_font().width();
-    const int len = static_cast<int>(std::strlen(result_full_));
+    const auto* entry = entry_from_newest(0);
+    const int len =
+        entry == nullptr ? 0 : static_cast<int>(std::strlen(display_result(*entry, true)));
     return len > win ? len - win : 0;
 }
 
@@ -1105,8 +1115,9 @@ void HomeScreen::render(gfx::Framebuffer& fb) {
             const int rx = std::max(platform::kScreenW - rw - 4, 4);
             render::render_node(rr, fb, rx, y, font, rcolor);
         } else {
-            const int rx = platform::kScreenW - font.text_width(e->result) - 4;
-            font.draw_string(fb, rx, y, e->result, rcolor);
+            const char* shown = display_result(*e, n == 0);
+            const int rx = platform::kScreenW - font.text_width(shown) - 4;
+            font.draw_string(fb, rx, y, shown, rcolor);
         }
 
         // Expression line(s) above the result. A symbolic entry's result
@@ -1130,7 +1141,7 @@ void HomeScreen::render(gfx::Framebuffer& fb) {
     // latter reads near-white on the panel and was jarring here (HW
     // 2026-07-18).
     if (input_.empty()) {
-        const char* hint = "type help for docs";
+        const char* hint = ui::tr("type help for docs");
         font.draw_string(fb, platform::kScreenW - font.text_width(hint) - 4, kInputY + 8, hint,
                          kGridLine);
     }

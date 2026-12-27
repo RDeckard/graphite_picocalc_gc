@@ -5,7 +5,7 @@
 namespace platform::flash {
 
 // Private attributes of the volume root, independent of files on either drive.
-enum class Preference : uint8_t { kPower = 1, kMode = 2 };
+enum class Preference : uint8_t { kPower = 1, kMode = 2, kLanguage = 3 };
 bool mount();
 bool ready();
 int get(Preference key, void* data, size_t len);  // 0 if unset, -1 on error

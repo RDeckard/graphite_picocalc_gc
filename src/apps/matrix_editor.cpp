@@ -1,4 +1,5 @@
 #include "apps/matrix_editor.hpp"
+#include "ui/language.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -481,7 +482,8 @@ void MatrixEditorScreen::render(gfx::Framebuffer& fb) {
         font.draw_string(fb, px, ty, cur_val_, kWhite);
     }
     if (msg_ != nullptr) {
-        font.draw_string(fb, platform::kScreenW - font.text_width(msg_) - 4, ty, msg_, kRed);
+        const char* issue = ui::tr(msg_);
+        font.draw_string(fb, platform::kScreenW - font.text_width(issue) - 4, ty, issue, kRed);
     }
 
     ui::draw_hint_bar(fb, "TAB:MAT ENTER:EDIT F7:DIM F8:CLR");

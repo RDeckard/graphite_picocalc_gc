@@ -14,6 +14,15 @@ inline int stm32_value(uint8_t reg, uint8_t arg = 0) {
     return reply >= 0 && (reply & 0xff) == (reg & 0x7f) ? reply >> 8 : -1;
 }
 
+// Ask for a true blackout only after the exact capability reply. A legacy
+// BIOS may clamp zero to 16. Never repeat a write after losing its reply.
+inline int stm32_lcd(uint8_t level) {
+    if (!level && stm32_value(0x29) == 0xb0) {
+        return stm32_value(0xa9, 0) == 0 ? 0 : -1;
+    }
+    return stm32_value(0x85, level);
+}
+
 // Battery state from the STM32 south bridge.
 struct BatteryInfo {
     int percent = -1;  // -1 if unavailable

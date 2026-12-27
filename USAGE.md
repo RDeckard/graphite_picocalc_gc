@@ -7,6 +7,19 @@ installed build. Use Left and Right for the [function catalog](docs-site/referen
 [key reference](docs-site/reference/key-reference.md) and
 [syntax notes](docs-site/reference/syntax-reference.md).
 
+Graphite starts in English by default. For French help, messages and settings
+tips, copy [i18n.fr.txt](help/i18n.fr.txt) to `/Graphite/i18n.fr.txt` on the
+SD card. In **HELP**, press **L** to switch languages. **L FR** switches to
+French and **L EN** to English. Menu names, commands, function names and
+keys stay in English.
+
+Until you choose with **L**, a compatible boot menu can set the language
+when you first install Graphite or switch back from another OS. Graphite
+remembers the language across restarts and updates. Once you choose in
+**HELP**, that choice takes priority even when you switch systems. If the
+pack is missing or damaged, Graphite uses English until the pack is available
+again.
+
 For capabilities, see [Features](FEATURES.md). For installation and
 updates, see [Build and flash](docs-site/getting-started/build-and-flash.md).
 
@@ -16,7 +29,7 @@ Graphite chooses where to read and save your work **at startup**.
 
 | What | Where |
 | --- | --- |
-| LCD brightness, standby timeout and the preferences in F3 MODE | Internal flash, with or without a card |
+| Language, LCD brightness, standby timeout and the preferences in F3 MODE | Internal flash, with or without a card |
 | History, variables, graph functions and window, lists, matrices, notes, scripts and other files | SD card if present at startup, otherwise a separate area in flash |
 | Screenshots | Writable SD card only |
 
@@ -50,13 +63,16 @@ the calculator. The screen may stay faintly lit with the stock controller.
 Type `settings` on the home screen and press ENTER. Select **Auto standby**
 and use LEFT or RIGHT to set the idle timeout or choose **OFF**.
 Use the same arrows for **LCD brightness** and **Kbd backlight**.
-With a compatible BIOS (RD4 or later), press `Alt+,` to dim the screen, `Alt+.` to brighten it
-and `Alt+Space` to cycle the keyboard light.
+Press `Alt+,` to dim the LCD, `Alt+.` to brighten it and `Alt+Space` to
+cycle the keyboard light. On supported controllers, `Alt+,` can turn the
+LCD backlight off temporarily. Press `Alt+.` to see the screen again.
+Settings and the stock BIOS keep a minimum level of 16.
 
 Give a brightness or timeout change a few seconds to settle before
 resetting the Pico. Leaving Settings or entering standby saves sooner.
-The keyboard light starts off on every boot. Waking from standby restores
-both lights.
+Graphite starts with the last saved visible LCD level (16 by default)
+and the keyboard light off. Waking from standby restores the last
+visible LCD level and the current session's keyboard light.
 
 Save notes and scripts with `F2` before holding ON/OFF to shut down.
 With a compatible BIOS (RD4 or later), Graphite can cancel shutdown while a note or script has unsaved

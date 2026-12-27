@@ -1,4 +1,5 @@
 #include "apps/launcher_screen.hpp"
+#include "ui/language.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -100,7 +101,7 @@ void LauncherScreen::render(gfx::Framebuffer& fb) {
 
     const int n = platform::AppRegistry::count();
     if (n == 0) {
-        font.draw_string(fb, 24, kTopY, "No apps registered", kGrayLine);
+        font.draw_string(fb, 24, kTopY, ui::tr("No apps registered"), kGrayLine);
     }
 
     const int rows = visible_rows();

@@ -46,7 +46,7 @@ Choose a new ID of up to 19 printable ASCII characters for your own release.
 
 ```bash
 board=pico
-release=1f5430a-rd4.3
+release=1f5430a-rd4.8
 build="build/$board"
 cmake -S . -B "$build" -G Ninja -DPICO_BOARD="$board" -DPICOCALC_BUILD_ID="$release"
 cmake --build "$build" --target picocalc_graphcalc

@@ -1,4 +1,5 @@
 #include "apps/plot_screen.hpp"
+#include "ui/language.hpp"
 
 #include <cstdint>
 #include <cstdio>
@@ -243,8 +244,8 @@ void PlotScreen::render(gfx::Framebuffer& fb) {
     }
 
     const int hy = kTopY + rows * kRowH + 8;
-    font.draw_string(fb, 12, hy, "Graph: plots draw with funcs;", kGridLine);
-    font.draw_string(fb, 12, hy + 18, "Z on graph = ZoomStat", kGridLine);
+    font.draw_string(fb, 12, hy, ui::tr("Graph: plots draw with funcs;"), kGridLine);
+    font.draw_string(fb, 12, hy + 18, ui::tr("Z on graph = ZoomStat"), kGridLine);
 
     ui::draw_hint_bar(fb, "L/R:CHANGE ENTER:EDIT F5:GRPH ESC:BACK");
 }

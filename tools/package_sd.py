@@ -58,6 +58,10 @@ def declare(data, model, identity, name, release, begin=0, end=0, abi=0, *, desc
     page = prefix + struct.pack('<I', zlib.crc32(prefix)) + b'\xff'*128
     buf += struct.pack('<8I256s220xI', *header[:3],0x10000000+len(image),256,count,count+1,
                        FAMILY[model],page,0x0ab16f30)
+    # Optional menu language hint in the final block's unused UF2 padding.
+    # PCVOL1, its CRCs and the flashed bytes stay identical for older menus.
+    if b'Graphite PCLANG1\x00' in image:
+        buf[-512+288:-512+296] = b'PCLANG1\x00'
     return bytes(buf)
 
 

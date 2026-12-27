@@ -64,6 +64,7 @@ set(GRAPHITE_PORTABLE_SOURCES
     ${GRAPHITE_ROOT}/src/ui/text_buffer.cpp
     ${GRAPHITE_ROOT}/src/ui/text_editor_widget.cpp
     ${GRAPHITE_ROOT}/src/ui/chrome.cpp
+    ${GRAPHITE_ROOT}/src/ui/language.cpp
     ${GRAPHITE_ROOT}/src/ui/screenshot.cpp
     ${GRAPHITE_ROOT}/src/math/engine.cpp
     ${GRAPHITE_ROOT}/src/math/functions.cpp

@@ -20,7 +20,7 @@ to select the KEYS tab.
 
 ## COMMANDS (type on home)
 
-- `help (?) this help`
+- `help (?) with SD pack, L toggles EN/FR`
 - `standby  pause until ON/OFF`
 - `poweroff turn off fully save work first`
 - `bootloader SD menu (F3 MODE)`

@@ -31,6 +31,7 @@
 #include "gfx/framebuffer.hpp"
 #include "ui/chrome.hpp"
 #include "ui/input_line.hpp"  // kCapacity bounds the serial-injection buffer
+#include "ui/language.hpp"
 #include "ui/screen_manager.hpp"
 #include "ui/screenshot.hpp"
 #include "ui/text_editor_widget.hpp"
@@ -41,6 +42,7 @@
 #include "math/named_lists.hpp"
 #include "apps/files_screen.hpp"
 #include "apps/graph_model.hpp"
+#include "apps/help_screen.hpp"
 #include "apps/home_screen.hpp"
 #include "apps/notepad_screen.hpp"
 #include "apps/program_screen.hpp"
@@ -79,6 +81,10 @@ platform::InitStatus g_init_status;
     mgr.current()->invalidate_band(0, ui::kStatusBarH);
     platform::power::note_activity();
     return true;
+}
+
+void before_resume() {
+    handle_shutdown(ui::screen_manager(), true);
 }
 
 [[gnu::noinline, gnu::noclone]] void handle_boot_menu(ui::ScreenManager& mgr) {
@@ -130,7 +136,8 @@ int g_bulk_fail_step = -1;
 // returns, so the test arms the hardware watchdog: a wedge reboots in
 // 2 s, and the marker left in a watchdog scratch register makes the
 // next boot skip the test instead of boot-looping. (Scratch 4-7 belong
-// to the boot ROM's watchdog-vector protocol; 0/1 are free.)
+// to the boot ROM's watchdog-vector protocol. The menu language has
+// already been consumed at this point.)
 constexpr uint32_t kBulkTestMarker = 0xB07DFACEu;
 
 // Hard fault on the previous boot (D47), read before anything else can
@@ -496,6 +503,7 @@ int main() {
     // fault-triggered reboot looks like any other to run_self_tests().
     g_prior_fault = platform::take_prior_fault(&g_fault);
     g_watchdog_caused_reboot = watchdog_caused_reboot();
+    const auto menu_language = platform::take_menu_language();
     platform::boot_trace_begin();
 
     platform::boot_stage(platform::BootStage::kStdio);
@@ -551,6 +559,8 @@ int main() {
     if (!platform::power::load()) {
         printf("Internal preferences unavailable\n");
     }
+    ui::load_language(menu_language);
+    apps::help_screen().refresh_language();
     // The typed `diag` command pushes the diagnostics overlay (the old
     // global F6 toggle is gone — 2026-07-18 remap).
     apps::home_screen().set_diag_screen(&g_diag_screen);
@@ -624,6 +634,7 @@ int main() {
                 const bool present = platform::sd::card_present();
                 if (!present && g_init_status.storage) {
                     platform::sd_storage().on_card_removed();
+                    apps::help_screen().refresh_language();
                     g_init_status.storage = false;
                     g_sd_test = SdTest::kNoCard;
                     printf("sd: card removed at %lu ms\n", static_cast<unsigned long>(now));
@@ -647,6 +658,7 @@ int main() {
                 }
                 if (!g_init_status.storage && platform::sd_storage().init()) {
                     g_init_status.storage = true;
+                    apps::help_screen().refresh_language();
                     if (!state_loaded) {
                         // Persistence arrived late: load what boot couldn't.
                         apps::home_screen().load_state();
@@ -1070,8 +1082,7 @@ int main() {
             platform::power::note_activity();
         } else if (request == PowerRequest::kStandby || platform::power::standby_due()) {
             gfx::display_wait_idle();
-            platform::power::suspend();
-            handle_shutdown(mgr, true);
+            platform::power::suspend(before_resume);
             dirty = true;
         }
         if (dirty) {

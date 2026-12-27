@@ -9,6 +9,7 @@
 // JuliaMono / Iosevka Fixed raster or the native GNU Unifont bitmap (all
 // OFL, scripts/gen-<name>.sh) under -DPICOCALC_FONT=<name> (testdrive
 // 2026-07-20).
+#include "gfx/fonts/help8x16.h"
 #include "gfx/fonts/spleen5x8.h"
 #if PICOCALC_FONT_JULIAMONO
 #include "gfx/fonts/juliamono8x16.h"
@@ -27,9 +28,14 @@ namespace gfx {
 void Font::draw_char_impl(Framebuffer& fb, int x, int y, char c, Color fg, const Color* bg) const {
     const int w = width();
     const int h = height();
-    const uint8_t first = data_[2];
-    const uint8_t count = data_[3];
     const auto uc = static_cast<uint8_t>(c);
+    // Keep the 5x8 font and all existing math symbols on their own bitmaps.
+    const auto* cells =
+        uc >= kHelpGlyphs[2] && uc < kHelpGlyphs[2] + kHelpGlyphs[3] && data_ == main_font().data_
+            ? kHelpGlyphs
+            : data_;
+    const uint8_t first = cells[2];
+    const uint8_t count = cells[3];
 
     if (uc < first || uc >= first + count) {
         if (bg != nullptr) {
@@ -43,7 +49,7 @@ void Font::draw_char_impl(Framebuffer& fb, int x, int y, char c, Color fg, const
         return;
     }
 
-    const uint8_t* glyph = data_ + 4 + (uc - first) * ((w * h) / 8);
+    const uint8_t* glyph = cells + 4 + (uc - first) * ((w * h) / 8);
     int bit = 0;
     for (int yy = 0; yy < h; ++yy) {
         for (int xx = 0; xx < w; ++xx) {
