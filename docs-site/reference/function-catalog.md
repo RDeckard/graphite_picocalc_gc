@@ -33,7 +33,7 @@ to select the FUNC tab.
 | `cumsum` | `cumsum(l)` | Cumulative sums | 1 |
 | `delta_list` | `delta_list(l)` | Pairwise differences | 1 |
 | `seq` | `seq(f,v,lo,hi,st)` | Sequence into a list | 5 |
-| `range` | `range(lo,hi,st?)` | List lo..hi, step 1 | 3 |
+| `range` | `range(lo,hi,st?)` | List lo..hi, step 1 | 2–3 |
 | `mean` | `mean(l)` | Mean of elements | 1 |
 | `median` | `median(l)` | Median of elements | 1 |
 | `stdev` | `stdev(l)` | Sample stddev (Sx) | 1 |
@@ -64,7 +64,7 @@ to select the FUNC tab.
 | `identity` | `identity(n)` | n x n identity | 1 |
 | `augment` | `augment([A],[B])` | Concat columns | 2 |
 | `dim` | `dim([A])` | {rows, cols} list | 1 |
-| `eigenvals` | `eigenvals([A])` | Real eigenvalues | 1 |
+| `eigenvals` | `eigenvals([A])` | Eigenvalues | 1 |
 | `eig` | `eig([A])` | Eigenvalues (alias) | 1 |
 | `eigenvec` | `eigenvec([A])` | Eigenvector columns | 1 |
 | `solve` | `solve(f,x,lo,hi)` | Root of f (or guess) | 4 |
@@ -72,5 +72,5 @@ to select the FUNC tab.
 | `cross` | `cross(A,B)` | Cross product (3-elem) | 2 |
 | `norm` | `norm(A)` | Euclid/Frobenius norm | 1 |
 | `convert` | `convert(v, mi, km)` | Unit conversion | 3 |
-| `list2mat` | `list2mat(l1,l2)` | Lists to columns | 2 |
-| `mat2list` | `mat2list([A],l1)` | Columns to lists | 2 |
+| `list2mat` | `list2mat(l1,l2)` | Lists to columns | 1–6 |
+| `mat2list` | `mat2list([A],l1)` | Columns to lists | 2–7 |

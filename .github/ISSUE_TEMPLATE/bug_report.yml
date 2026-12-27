@@ -5,26 +5,21 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. The three fields below are required because
-        every hardware bug this project has had needed all three to
-        reproduce: which board, which firmware, and the exact input.
-
-        If the device rebooted on its own, see the **Hard fault** field at
-        the bottom — the message printed on the next boot names the fault
-        address and is usually the single most useful thing in the report.
+        Please include the board, firmware build, and the exact keys or
+        expression. For storage problems, mention how Graphite was
+        installed and whether an SD card was present at startup.
 
   - type: dropdown
     id: board
     attributes:
       label: Board
       description: >
-        Both are supported and they differ in core, RAM and floating-point
-        unit. Several bugs have reproduced on one and not the other, so
-        "which one" is genuinely load-bearing.
+        Check the name printed on the Pico module.
       options:
-        - Pico 1 H (RP2040)
-        - Pico 2 H (RP2350)
-        - Both
+        - Pico 1 (RP2040)
+        - Pico 2 W (RP2350)
+        - Pico 2 (RP2350)
+        - Multiple boards
         - Not sure
     validations:
       required: true
@@ -34,9 +29,9 @@ body:
     attributes:
       label: Firmware version
       description: >
-        Shown on the diagnostics screen (Home → F6). A release tag like
-        `v0.4.0`, or a commit SHA if you built it yourself.
-      placeholder: v0.4.0
+        Type `diag` at Home. Copy the build ID in square brackets,
+        or include your release tag or commit if you cannot reach Home.
+      placeholder: 1f5430a-rd4.3
     validations:
       required: true
 
@@ -85,7 +80,7 @@ body:
     attributes:
       label: Relevant modes
       description: >
-        From the MODE screen (F4), if they might matter: angle (RAD/DEG),
+        From the MODE screen (Home → F3), if they might matter: angle (RAD/DEG),
         number mode (REAL / a+bi / r∠θ), display format, graph mode.
         Number mode in particular used to select between different
         evaluators, and has hidden bugs before.
@@ -98,10 +93,8 @@ body:
     attributes:
       label: Hard fault message
       description: >
-        If the device rebooted by itself, the *next* boot prints a line
-        like `fault: previous boot hard-faulted at pc=0x...`. Paste it
-        here — it names the faulting address and turns a guess into a
-        diagnosis.
+        If the device rebooted by itself, look for a `fault:` line in the
+        next serial boot log. Include the whole line with the pc and lr addresses.
       render: text
     validations:
       required: false

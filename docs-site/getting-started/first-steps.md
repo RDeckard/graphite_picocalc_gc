@@ -14,9 +14,8 @@ Type an expression and press `ENTER`.
 Precedence works as you would expect: `*` and `/` before `+` and `-`, and `^`
 before both. `^` is right-associative, so `2^3^2` is $2^{(3^2)} = 512$.
 
-**Everything is lowercase.** Function names, variables and commands are all
-lowercase, and input is case-sensitive — `SIN(0)` is a syntax error, `sin(0)`
-is 0.
+Use lowercase for functions, scalar variables and commands. Input is
+case-sensitive. Type `sin(0)` for 0. Matrix names such as `[A]` use capitals.
 
 ## Exact answers
 
@@ -28,9 +27,11 @@ Press **`Alt+ENTER`** for the decimal, or add `>dec` to the expression.
 ## Store a value
 
 ```
-2->a                       2
-a*10                       20
+2->a
+a*10
 ```
+
+The first line stores 2 in `a`. The second gives 20.
 
 Variables are the lowercase letters `a`–`z`, plus `theta`, with `ans` holding
 the last result. `e` and `i` are reserved — Euler's number and the imaginary
@@ -42,19 +43,19 @@ unit.
 the history. `Alt+UP` and `Alt+DOWN` scroll the *view* without changing the
 input line.
 
-History survives a power cycle. So do your variables, graphs, lists and
-matrices — there is no save step.
+History, variables and graphs are saved automatically in the
+[storage selected at startup](../guide/02-variables-and-storage.md#persistence).
 
-## The five softkeys
+## Home screen keys
 
-The same five mean the same thing on every screen:
+The function keys depend on the screen. At Home they work as follows.
 
 | Key | Goes to |
 |-----|---------|
 | `F1` | Editor for the active graph mode (Y= / PAR / POLAR / SEQ) |
 | `F2` | Window settings |
 | `F3` | Mode settings |
-| `F4` | Trace — opens the graph if you are elsewhere |
+| `F4` | Open the graph and start tracing |
 | `F5` | Graph, and graph ↔ table from there |
 
 Plus `HOME` to come back here, and `ESC` to go back or cancel an edit.
@@ -81,7 +82,7 @@ Several screens have no key of their own — type their name on the home screen:
 | `stats` | Statistics |
 | `mat` | The matrix editor |
 | `cas` | The CAS menu |
-| `diag` | Hardware diagnostics |
+| `diag` | Build ID and hardware diagnostics, including the [SD read check](../guide/02-variables-and-storage.md#check-the-card) |
 
 `help` is the one to remember. It carries the full function catalog, a
 per-screen key reference and syntax notes — generated from the same table the
@@ -89,15 +90,22 @@ expression parser uses, so it always matches the firmware you are running.
 
 ## Graph something
 
-1. `F1` — the Y= editor.
-2. Type `x^2` into `Y1`, `ENTER`.
-3. `F5` — graph it.
-4. `F4` — trace along it with `LEFT` and `RIGHT`.
-5. `S` — reset to the standard window if you get lost.
+1. At Home, set graph mode to FUNC in `F3` MODE, then return Home.
+2. Press `F1` to open Y=. Select an empty slot and press `ENTER`.
+3. Type `x^2`, press `ENTER` to accept, then `F5` to graph it.
+4. Press `F4` to trace along the curve with `LEFT` and `RIGHT`.
+5. Press `S` to reset the window if you get lost.
+
+## Return to UF2 Loader
+
+With the resident loader installed and the matching menu on the SD card,
+save any open note or script with **`F2`**. Go Home and type `bootloader`
+or choose **`F3` MODE → Bootloader (SD) → Enter**. This opens the menu
+once. **USB BOOTSEL** instead opens the Pico's USB programming mode.
 
 ## Where next
 
 - [Basic calculations](../guide/01-basic-calculations.md) — the home screen in
   full
 - [Graphing](../guide/04-graphing.md) — the Y= editor, colours, shading
-- [Function catalog](../reference/function-catalog.md) — everything you can call
+- [Function catalog](../reference/function-catalog.md) — built-in functions

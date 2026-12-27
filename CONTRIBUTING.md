@@ -4,35 +4,25 @@ Graphite is a personal project, built in the open. Issues and pull requests are
 welcome; so is forking it and going your own way. This file is the map for
 anyone reading or changing the source.
 
-Before anything else: [README](README.md#quick-start-building-from-source) for the build, then
-[docs/dev-environment.md](docs/dev-environment.md) for the full toolchain
-setup (macOS Apple Silicon is the developed-on platform; CI builds on Ubuntu).
-
-## Finding something to work on
-
-Open work lives in [GitHub Issues](https://github.com/moodoki/graphite_picocalc_gc/issues).
-Issues carry three axes of label: a `type:`, an `area:` mirroring `src/`, and
-where it applies `hw-pending` (cannot be verified without a board on the desk)
-or `board:pico1` / `board:pico2` (reproduces on one target only). Milestones are
-phases.
-
-If you work on this regularly, `./scripts/gh-issues.py` mirrors the whole
-backlog into a gitignored local file so you can read it offline. What is tracked
-as an issue versus what stays in the repo is settled in
-[docs/notes/issue-tracking.md](docs/notes/issue-tracking.md).
+Start with the [fork build and installation guide](docs-site/getting-started/build-and-flash.md)
+and [toolchain notes](docs/dev-environment.md). The
+[upstream issue tracker](https://github.com/moodoki/graphite_picocalc_gc/issues)
+covers the original calculator. For a fork-specific change, include the
+board, build ID, installation method, and whether a card was present at
+startup in your report or pull request.
 
 ## Ground rules
 
-- **Both boards, always.** Every change must build for `pico` and `pico2`. They
-  differ in core, RAM, flash and FPU, and the differences belong in
-  `src/platform/`, not sprinkled through the app code.
+- **Build both SD targets.** Use `pico` for Pico 1 and `pico2_w` for Pico 2 W.
+  The original `pico2` build remains useful for upstream compatibility.
+  Keep hardware differences in `src/platform/` and `src/config.hpp`.
 - **`drivers/` is read-only by default.** Vendored third-party code. If
   behaviour must change, wrap it in `src/platform/`. When editing in place is
   genuinely unavoidable, record it under *Local modifications* in
   [drivers/README.md](drivers/README.md) so a re-vendor cannot silently drop
   the change.
-- **The stack is 4 KB and shared.** Core 0 runs the app; core 1 runs the
-  display service. Recursion without a stated, measured depth cap has crashed
+- **Core 0 has a 4 KiB stack.** The display service runs on a separate
+  stack on core 1. Recursion without a stated, measured depth cap has crashed
   this firmware more than once — see D45, D47, D48 and D76 in
   [decisions.md](docs/notes/decisions.md) before adding any. Anything called
   from a Python binding starts ~1.8 KB down and must be measured, not
@@ -52,16 +42,13 @@ The build fails with a pointed error if it is missing.
 git submodule update --init --recursive
 ```
 
-The MicroPython embed package is *generated* at CMake configure time, so the
-build also needs `make` and a host C compiler. Both are already present in any
-working toolchain setup.
+CMake generates MicroPython's embed package at configure time. Install
+`make`, Python 3 and a host C compiler as well as the Arm toolchain.
 
-```bash
-./scripts/build-all.sh          # both boards (--clean to reconfigure)
-./scripts/size-report.sh        # flash/RAM budget per section
-./scripts/flash.sh              # copy the UF2 to a mounted BOOTSEL volume
-./scripts/monitor.sh            # USB serial console
-```
+Follow [Build and flash](docs-site/getting-started/build-and-flash.md) for
+both SD targets. `./scripts/build-all.sh` builds the upstream pair
+(`pico` and `pico2`). It skips `pico2_w` and the SD packaging step.
+A direct USB write bypasses the menu's backup of internal storage.
 
 ## Testing
 
@@ -71,7 +58,8 @@ hardware and no cross-toolchain needed. **This is the primary correctness check
 between hardware sessions.**
 
 ```bash
-./scripts/host-tests.sh   # 21 suites, 3,277 checks
+./scripts/host-tests.sh   # build and run host tests
+./scripts/test-flash.sh   # offline storage and failed writes (needs the MicroPython submodule)
 ./scripts/lint.sh         # clang-format check + clang-tidy (warnings are errors)
 ./scripts/format.sh       # apply formatting
 ```
@@ -83,8 +71,8 @@ function/parametric/polar/sequence point sources, trace stepping, the
 mode-aware table model, lists and statistics and regression, distributions and
 inference, matrices and the numeric solver, graph analysis, complex arithmetic
 and display, and the CAS passes, plus the `calc` Python module's C++ side — which is
-host-testable precisely because `src/scripting/calc_api.cpp` depends on
-`math/` and nothing else (D74).
+covered by host tests in `tests/host/`. The host build can also run
+[MicroPython scripts](docs/host-build.md).
 
 ### On-device testing
 
@@ -93,12 +81,13 @@ over USB serial and reports back the result and its type, so on-device checks
 are scripted rather than typed by hand.
 
 ```bash
-python3 scripts/serial-console.py     # interactive
-python3 scripts/ab-measure.py         # the A/B timing harness
+python3 scripts/serial-console.py 'sqrt(8)'  # submit an expression on macOS
+python3 scripts/ab-measure.py --help       # options for the A/B timing harness
 ```
 
-Note that the serial port needs DTR asserted — `cat /dev/tty.*` will not work;
-use the scripts.
+The serial console script looks for `/dev/cu.usbmodem*` on macOS and
+asserts DTR. On other systems, select the appropriate port and assert
+DTR in your serial client.
 
 Two probes are compiled out of shipped builds and enabled per-configure:
 `-DPICOCALC_EVAL_PROBE=ON` for per-expression timings, and
@@ -117,11 +106,13 @@ src/
 ├── math/       # Evaluator, function catalog, lists/stats/distributions,
 │               #   inference, matrices, complex numbers, cas/
 ├── render/     # Natural math layout-node renderer
+├── scripting/  # MicroPython bindings and the calc module
 ├── graph/      # Viewport, plotter, modes, point sources, trace, GraphState
 └── apps/       # Screen implementations (home, graph, table, help, …)
 
 drivers/        # Vendored C drivers and fonts — read-only, see drivers/README.md
 tests/host/     # Host-side unit tests
+tools/          # SD packaging for UF2 Loader
 scripts/        # build, format, lint, flash, serial, measurement
 docs/           # Developer documentation — see below
 ```

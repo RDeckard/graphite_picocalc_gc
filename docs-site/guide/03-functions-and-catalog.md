@@ -8,13 +8,12 @@ ln(e)                      1
 ncr(5,2)                   10
 ```
 
-## The catalog is the parser
+## The built-in catalog
 
-The full list lives in two places that cannot disagree, because they are the
-same table: the on-device help browser and the
-[Function catalog](../reference/function-catalog.md) page on this site. Both
-are generated from the table the expression parser registers from, so a
-function that appears in either is a function the calculator accepts.
+The on-device help browser and [Function catalog](../reference/function-catalog.md)
+draw their entries from the firmware's catalog table. Other expressions,
+including `sqrt(8)` and symbolic commands such as `diff(x^2,x)`, are also
+accepted.
 
 To browse it on the device, type **`help`** (or **`?`**) on the home screen.
 It also carries the key reference and syntax notes.
@@ -78,19 +77,19 @@ The inverse functions return an angle in whichever mode is active, so
 like any other function:
 
 ```
-diff(x^2, x)               2x
+diff(x^2, x)               2*x
 ```
 
 To open the menu for these functions, type `cas` on the home screen and
-press ENTER. See the symbolic-math section of the main feature list.
+press ENTER.
 
 ## When a call does not work
 
 Common causes, roughly in order of likelihood:
 
 - **Case.** Everything is lowercase. `Sin(0)` is a syntax error.
-- **Wrong number of arguments.** The catalog page lists the arity of every
-  function; `round` takes two, `seq` takes five.
+- **Wrong number of arguments.** Check the signature in the catalog.
+  `round` takes two arguments and `seq` takes five.
 - **Angle mode**, as above.
 - **Number mode.** In REAL mode, an expression whose answer is not real
   reports `Non-real result` rather than returning `NaN`. See

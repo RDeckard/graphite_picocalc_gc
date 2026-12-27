@@ -5,7 +5,7 @@ chapter changes only that — your functions are untouched.
 
 ## The WINDOW screen
 
-**`F2`** from anywhere.
+Press **`F2`** at Home or on the graph screen.
 
 | Key | Action |
 |-----|--------|
@@ -49,7 +49,7 @@ ZStandard sets $x = \pm 10$, but $y = \pm 8.75$ rather than $\pm 10$.
 
 That is deliberate. The plot area is 320 by 280 pixels, so equal numeric ranges
 on both axes would be *displayed* squashed — a circle would come out about
-12.5% wider than tall. Deriving y from the aspect ratio
+12.5% shorter than it is wide. Deriving y from the aspect ratio
 ($10 \times 280/320 = 8.75$) makes the default window square **as you see it**,
 which is what people actually want from a standard window.
 

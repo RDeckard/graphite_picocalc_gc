@@ -11,10 +11,10 @@ number taken from a measurement rather than an impression.
 
 The constraints are the interesting part. Most compiler and numerics tutorials
 are written against unbounded memory. This one runs on a microcontroller with
-264 KB of RAM, a **4 KB call stack shared with a display service on the other
-core**, no floating-point unit on one of its two supported chips, and 8 MB of
-extra memory that is not memory-mapped and has to be reached over SPI. Those
-limits decided most of the design, and they are stated wherever they did.
+264 KiB of SRAM on Pico 1 and 520 KiB on Pico 2 W. The application has a
+**4 KiB stack on core 0**. The display service runs on a separate stack on
+core 1. Pico 1 has no hardware FPU, and both boards reach 8 MiB of external
+memory over SPI. These limits shaped the design.
 
 ## Chapters
 

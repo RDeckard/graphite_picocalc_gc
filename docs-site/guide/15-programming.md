@@ -1,27 +1,24 @@
 # 15. Apps and programming
 
-The calculator is not only a calculator. Since `v0.5.0` it has an **app
-launcher**, and the things on it — Notepad, the file browser, the Python editor
-— run on the same framework your own apps run on.
-
-This chapter covers the apps that ship. [Chapter 16](16-micropython.md) covers
-writing scripts.
+Use Notepad to write text, Files to browse folders and the Python editor
+to write and run scripts. [Chapter 16](16-micropython.md) introduces
+MicroPython and the calculator's `calc` module.
 
 ## The launcher
 
 Press **`F6`** on the home screen, or type `apps`.
 
-From inside an app, **`ESC`** goes back to the launcher and **`HOME`** goes
-straight back to the calculator from any depth. Those two keys are the whole
-navigation model: `ESC` is "up one level", `HOME` is "out".
+Save an open note or program with **`F2`** before leaving. Use `ESC` to
+go back one level and `HOME` to return to the calculator. Exit a running
+script or its graphics display with `ESC` first.
 
 | App | What it is |
 |---|---|
 | **Notepad** | Plain-text notes, stored under `/picocalc/notes/` |
 | **Python** | Write and run MicroPython, stored under `/picocalc/programs/` |
-| **Files** | Browse and manage the SD card |
+| **Files** | Browse and manage the active storage |
 
-Anything you install under `/picocalc/apps/` appears on this list too — see
+The launcher can also list up to 16 apps from `/picocalc/apps/`. See
 [Installing an app](#installing-an-app) below.
 
 ## The text editor
@@ -35,12 +32,17 @@ Notepad and the Python editor are the *same* editor, so the keys carry over.
 | **`F4`** | New file |
 | **`F1`** | Run (Python editor only) |
 
-Lines are numbered. `ENTER` after a line ending in `:` indents the next line,
-which matters more in the Python editor than in Notepad but works in both.
+Press **`F2`** before loading another file or starting a new one. Give a
+new file an unused name and confirm with `ENTER`. If you see **Loaded
+(truncated)**, only part of the file fit in the editor. Leave without
+saving or running it, since either can overwrite the original.
+
+Both editors carry indentation onto the next line. In Python, a line
+ending in `:` adds another indentation level.
 
 ## Files
 
-The file browser navigates the SD card and manages what is on it.
+The browser opens the [storage selected at startup](02-variables-and-storage.md#persistence).
 
 | Key | Action |
 |---|---|
@@ -63,8 +65,9 @@ reopen your own work.
 
 ## Running a script
 
-In the Python editor, **`F1`** saves and runs. The output pane shows whatever
-the script printed.
+In the Python editor, **`F1`** saves and runs a named file. For a new
+file, enter a name and confirm with `ENTER` to save it, then press
+`F1` again to run. The output pane shows what the script printed.
 
 - **`ESC`** returns to the editor; `ESC` again leaves for the launcher.
 - **`UP`/`DOWN`** scroll the output.
@@ -91,20 +94,25 @@ responding is always killable.
 For a single statement you do not need the editor at all. On the home screen:
 
 ```
-py 2 + 2
+py print(2 + 2)
 ```
 
-`py <statement>` runs one line and prints the result, without leaving the
-calculator.
+This prints `4`. A bare expression such as `py 2 + 2` runs without
+printing its value and shows `ok`.
 
 ## Installing an app
 
-A folder under `/picocalc/apps/` with a manifest becomes its own launcher tile.
-Installing an app is copying a directory onto the SD card — there is no
-registration step and no rebuild.
+For a first app, copy the repository's `examples/apps/hello/` directory
+to `/picocalc/apps/` on the SD card. Keep these two files together.
 
-This is the same mechanism the shipped apps use, which is the point: an app you
-write is not a second-class citizen on the list.
+```
+/picocalc/apps/hello/app.txt
+/picocalc/apps/hello/main.py
+```
+
+Start Graphite with that card inserted and open the launcher. Each
+valid manifest creates a launcher entry. Read a script before running
+it, especially if it changes files, variables or Y= slots.
 
 ## What the calculator still does without a script
 

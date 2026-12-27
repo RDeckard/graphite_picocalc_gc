@@ -10,10 +10,9 @@ body:
         actionable a year later is *why* it was raised, so the context
         field below matters more than it looks.
 
-        Worth knowing before you write: this firmware runs in 264 KB of
-        RAM on a 4 KB stack, so "how much does it cost" is a real question
-        for almost every feature. An answer of "I don't know" is fine —
-        it is not your job to size it.
+        Pico 1 has 264 KiB of SRAM and Pico 2 W has 520 KiB. If your
+        request depends on a particular board, please tell us which one.
+        No memory estimate is needed.
 
   - type: textarea
     id: what

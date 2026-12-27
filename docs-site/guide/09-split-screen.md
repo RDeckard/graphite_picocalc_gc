@@ -11,16 +11,11 @@ Open it with **`Alt+F5`** from either the graph or the table.
 | `F4` | Trace, in the graph pane |
 | `Alt+F5` or `ESC` | Back to full screen |
 
-## The sync is the point
+## Matching the cursor and the table
 
-Trace position and table row track each other. Move the trace cursor and the
-table scrolls to the matching row; scroll to a table row and the cursor moves
-to that point on the curve.
-
-That connection is what the split view is for. A feature you can *see* — a
-turning point, a zero crossing, somewhere the curve does something abrupt —
-gets its exact numbers next to it without switching screens and losing your
-place.
+Moving the cursor selects a nearby table row, and selecting a row moves
+the cursor to a nearby graph sample. Check the displayed coordinates.
+The table step and graph sampling interval can differ.
 
 ## Working in it
 
@@ -35,17 +30,13 @@ Both panes are smaller than the full-screen versions, so the graph shows less
 detail and the table fewer rows. For close work on one or the other, go back to
 full screen — the split is for relating them, not for replacing either.
 
-## A worked pattern
+## Find a crossing
 
-Finding where a function crosses a particular value:
+To find where a continuous function reaches 3, graph `f(x)-3`,
+substituting your expression for `f(x)`. For example, enter `x^2-3`.
 
-1. Graph it and open the split (`Alt+F5`).
-2. Trace (`F4`) to roughly where the crossing looks like it is.
-3. Read the table rows either side of the cursor for the exact bracketing
-   values.
-4. If you want the crossing precisely rather than bracketed, use CALC's **zero**
-   on the full-screen graph — see
-   [Tracing and the CALC menu](06-tracing-and-calc-menu.md).
-
-Step 4 is worth remembering. The split screen is good at showing you *where* to
-look; CALC is what gives you the answer.
+1. Open split screen with `Alt+F5`.
+2. Trace with `F4` and move near a crossing of the horizontal axis.
+3. Look for nearby table values of opposite signs.
+4. Return to the full graph. Use CALC's **zero** with those bounds and
+   a guess near the crossing. See [Tracing and the CALC menu](06-tracing-and-calc-menu.md).

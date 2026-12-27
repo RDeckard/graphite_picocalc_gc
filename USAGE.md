@@ -2,17 +2,45 @@
 
 A tour of the screens and their keys.
 
-The firmware also carries its own help: type **`help`** (or **`?`**) on the home
-screen for the function catalog, per-screen key reference and syntax notes.
-That is the authoritative reference, it ships with the build you are running,
-and it cannot drift — the catalog it shows is the same table the expression
-parser registers from. The web copies are
-[Function catalog](docs-site/reference/function-catalog.md) and
-[Key reference](docs-site/reference/key-reference.md), generated from the same
-source.
+Type **`help`** (or **`?`**) at Home and press **Enter** to see help for the
+installed build. Use Left and Right for the [function catalog](docs-site/reference/function-catalog.md),
+[key reference](docs-site/reference/key-reference.md) and
+[syntax notes](docs-site/reference/syntax-reference.md).
 
-For what the calculator can do, see [FEATURES.md](FEATURES.md). For building
-and flashing, see the [README](README.md#quick-start-building-from-source).
+For capabilities, see [Features](FEATURES.md). For installation and
+updates, see [Build and flash](docs-site/getting-started/build-and-flash.md).
+
+## Storage
+
+Graphite chooses where to read and save your work **at startup**.
+
+| What | Where |
+| --- | --- |
+| LCD brightness, standby timeout and the preferences in F3 MODE | Internal flash, with or without a card |
+| History, variables, graph functions and window, lists, matrices, notes, scripts and other files | SD card if present at startup, otherwise a separate area in flash |
+| Screenshots | Writable SD card only |
+
+If a file seems to be missing, restart with the same card you used to save
+it, or without the card for internal files. The two sets stay separate.
+Inserting or removing a card during a session does not switch them. A failed
+SD write does not redirect your work to flash. Check for **Saved** after
+pressing `F2` in an editor.
+
+When upgrading from a version that stored preferences on SD, set them again.
+The old `/picocalc/settings.dat` file stays on the card and is ignored.
+For OS changes, keep the same card and use [Bootloader (SD)](#mode-f3).
+The storage-aware menu backs up Graphite's internal volume when you switch.
+
+### Check SD access
+
+Type `diag` at Home. **`SD card: OK (readable)`** means Graphite could
+read the card's root directory. During an SD session the check also
+creates `/picocalc/` if missing. It never writes a test file. If you
+started without a card, **`no card`** is expected. Inserting a card
+later lets Graphite check it without changing where it saves your files.
+
+A readable card may still be full or write-protected. Check for **Saved**
+after `F2` and keep the original open if saving fails.
 
 ## Standby and power-off
 
@@ -22,17 +50,16 @@ the calculator. The screen may stay faintly lit with the stock controller.
 Type `settings` on the home screen and press ENTER. Select **Auto standby**
 and use LEFT or RIGHT to set the idle timeout or choose **OFF**.
 Use the same arrows for **LCD brightness** and **Kbd backlight**.
-With BIOS RD4, press `Alt+,` to dim the screen, `Alt+.` to brighten it
+With a compatible BIOS (RD4 or later), press `Alt+,` to dim the screen, `Alt+.` to brighten it
 and `Alt+Space` to cycle the keyboard light.
 
-Graphite saves the last visible LCD level and timeout on the SD card in
-`/picocalc/settings.dat`. Give the change a few seconds to settle before
+Give a brightness or timeout change a few seconds to settle before
 resetting the Pico. Leaving Settings or entering standby saves sooner.
-Without a writable card, changes last for this session. The keyboard light
-starts off on every boot. Waking from standby restores both lights.
+The keyboard light starts off on every boot. Waking from standby restores
+both lights.
 
 Save notes and scripts with `F2` before holding ON/OFF to shut down.
-With BIOS RD4, Graphite can cancel shutdown while a note or script has unsaved
+With a compatible BIOS (RD4 or later), Graphite can cancel shutdown while a note or script has unsaved
 changes. Return to that editor, save with `F2` or press ESC twice to discard,
 then try again. Older controllers can cut power immediately.
 The home commands `standby`, `poweroff` and `bootloader` require the keypad.
@@ -46,9 +73,10 @@ binding in this firmware uses **Alt** or **Ctrl**, never Shift. Function keys
 past `F5` are Shift chords the keyboard reports directly: `F6` = `Shift+F1`,
 `F7` = `Shift+F2`, `F8` = `Shift+F3`.
 
-## The five softkeys, everywhere
+## Calculator keys
 
-The same five keys mean the same thing on every screen:
+These are the shortcuts from Home. Check the labels at the bottom of other
+screens. In the [editors](#apps-f6-or-apps), for example, `F2` saves a file.
 
 | Key | Goes to |
 |-----|---------|
@@ -61,9 +89,9 @@ The same five keys mean the same thing on every screen:
 | `ESC` | Back, or cancel an edit |
 | `Alt+P` | Save a screenshot — see [Screenshots](#screenshots) |
 
-On the **home screen only**, `F6` opens the app launcher. Inside an app, `ESC`
-returns to the launcher rather than to the home screen — `HOME` still goes
-straight home from anywhere, as it always has.
+Press **`F6`** (`Shift+F1`) at Home for the app launcher. On a continuous
+graph the same key opens the CALC menu. In the Python editor, exit any
+running script and dismiss its output or drawing before navigating away.
 
 ## Screenshots
 
@@ -102,14 +130,13 @@ the home screen:
 | `poweroff` | Shut down completely. Save your work first |
 | `bootloader` | Open the OS menu on the SD card once. Keep the card inserted |
 | `diag` | Hardware diagnostics |
-| `files` | SD file browser |
+| `files` | Browse the files for this session |
 | `py <statement>` | Runs one line of Python and shows what it printed. State persists between calls, so `py a=6*7` then `py print(a)` works |
-| `mode`, `mode <setting>` | Mode settings — bare opens the screen, with an argument sets it directly |
+| `mode`, `mode <setting>` | Show or change angle, number and display settings |
 | `cls` | Clear the screen, keeping input history |
 | `clrhist` | Erase all history |
 
-The on-device help lists a subset of these; the table above is the full set the
-home screen accepts.
+Type `mode` to check your settings. Try `mode deg`, `mode rect` or `mode fix2` to change them.
 
 ## Home
 
@@ -130,7 +157,7 @@ with a message saying so. In a number literal, `e` or `E` is exponent notation:
 `1e10`.
 
 Results with a clean closed form appear in amber rather than as a decimal —
-`sqrt(8)` as `2√2`, `pi*2` as `2π`, `1/3` as a stacked fraction, `sin(pi/3)` as
+`sqrt(8)` as `2√2`, `pi*2` as `2π`, `1/3` as a stacked fraction, `sin(pi/3)` in radians as
 `√3/2`. A trailing `>dec` also forces the decimal, and `>frac` asks for a
 fraction (denominators up to 10000).
 
@@ -145,10 +172,11 @@ To switch systems, save notes and scripts with `F2`, select **Bootloader (SD)**
 and press `ENTER`, or type `bootloader` at home. Graphite saves pending
 settings and restarts the Pico once into the OS menu. Keep the card inserted.
 This needs UF2 Loader and the matching menu at the root of the card
-(`BOOT2040.UF2` on Pico 1 or `BOOT2350.UF2` on Pico 2). If the menu is
+(`BOOT2040.UF2` on Pico 1 or `BOOT2350.UF2` on Pico 2 W). If the menu is
 missing or invalid, or saving fails, Graphite stays open and shows an error.
 
-For flashing over USB, select **USB BOOTSEL** and press `ENTER`.
+For direct USB flashing, select **USB BOOTSEL** and press `ENTER`. Save
+first. Programming a UF2 over USB bypasses the SD menu and its backups.
 
 ## Editors (`F1`)
 
@@ -192,15 +220,15 @@ Mode-aware: adds `Tmin`/`Tmax`/`Tstep` in parametric mode and
 | `Alt+F5` | Split graph \| table |
 | `F6` CALC | Analysis menu |
 
-The trace readout shows `x`/`y`, `t`, or `θ` depending on the mode.
-
-**CALC** (`F6`) offers value, zero, minimum, maximum, intersect, `dy/dx` and
-numeric integral. `ENTER` places bounds and points, `ESC` cancels. A root is
-written back to `x` and to `ans`.
+The trace readout changes with the graph mode. **CALC** (`F6`) offers
+value, zero, minimum, maximum, intersect, `dy/dx` and numeric integral
+in FUNC, PARAM and POLAR. Use `ENTER` at each prompt and `ESC` to cancel.
+A zero goes into `ans` and the mode's independent variable (`x`, `t` or
+`theta`). See [Tracing and the CALC menu](docs-site/guide/06-tracing-and-calc-menu.md).
 
 ## Table (`F5` from the graph)
 
-Columns adapt to the mode (`x|Y…`, `T|X1T Y1T…`, `th|r…`).
+The first column is `x` in FUNC, `T` in PARAM, `θ` in POLAR and `n` in SEQ.
 
 | Key | Action |
 |-----|--------|
@@ -224,7 +252,7 @@ Graph pane above, table below.
 | `F4` | Trace, in the graph pane |
 | `Alt+F5` or `ESC` | Back to full screen |
 
-Trace position and table row stay in sync.
+Each pane tracks the nearest available sample in the other.
 
 ## List editor (`lists`)
 
@@ -236,7 +264,8 @@ Trace position and table row stay in sync.
 | `F6` / `F7` (`Shift+F1`/`F2`) | Sort ascending / descending |
 | `F8` (`Shift+F3`) | Clear the list |
 
-Six built-in lists $L_1 \ldots L_6$, plus named lists.
+Six built-in lists $L_1 \ldots L_6$, plus up to 20 named lists. See
+[Lists](docs-site/guide/10-lists.md#limits) for size limits.
 
 ## Statistics (`stats`)
 
@@ -245,8 +274,9 @@ row calculates. Scroll results with `UP`/`DOWN`.
 
 ## Distributions (`dist`)
 
-`LEFT`/`RIGHT` pick the distribution and the function (PDF / CDF / inverse),
-`ENTER` edits a parameter, `DEL` clears one. `ENTER` on the last row
+`LEFT`/`RIGHT` choose a distribution and function. Continuous distributions
+have a PDF, CDF and inverse. Discrete ones have a PMF and CDF.
+`ENTER` edits a parameter and `DEL` clears it. `ENTER` on the last row
 calculates; the result goes to `ans` and the equivalent function call is shown,
 so you can type it directly next time.
 
@@ -262,9 +292,10 @@ draw on the graph screen alongside your functions; `Z` there is ZoomStat.
 
 ## Matrices
 
-Type `[A]` … `[J]` directly into a home-screen expression, or use the matrix
-editor. Determinant, inverse, transpose, `rref`/`ref`, `rank`, `eigenvals`,
-`eigenvec`, and a numeric `solve`.
+Type `[A]` … `[J]` directly into an expression, or open `mat` at Home.
+Use `TAB` to change slots, `F7` to set dimensions and `ENTER` to edit.
+`F8` clears the matrix. See [Matrices](docs-site/guide/13-matrices.md)
+for calculations.
 
 ## Complex numbers
 
@@ -279,21 +310,28 @@ functions you can call inline — `diff(x^2, x)` works without opening a menu.
 
 ## Apps (`F6`, or `apps`)
 
-`F6` on the home screen opens the launcher. `ESC` from an app returns to the
-launcher; `HOME` goes straight back to the calculator from anywhere.
+`F6` at Home opens the launcher. Use `ESC` to go back one level. Leave
+a running script or its graphics display with `ESC` before returning Home.
 
 | App | What it does |
 |-----|--------------|
 | **Notepad** | Plain-text notes under `/picocalc/notes/`. `F2` saves, `F3` loads, `F4` starts a new file |
 | **Python** | Write and run MicroPython. Same editor keys as Notepad, plus `F1` RUN. Files live under `/picocalc/programs/` |
-| **Files** | Browse the SD card. `ENTER` opens a directory, `F4` renames, `F5` makes a folder, `DEL` deletes |
+| **Files** | Browse files for this session. `ENTER` opens a directory, `F4` renames, `F5` makes a folder, `DEL` deletes |
 
-Anything you put under `/picocalc/apps/` shows up here too — see
+A star before the filename marks unsaved edits. Save with `F2` **before**
+loading another file, pressing `F4` or switching editors. These actions can
+replace the buffer without a warning. Choose an unused filename when saving
+a new document. If **Loaded (truncated)** appears, keep the original safe
+by leaving without saving or running the partial copy.
+
+You can also install scripts with a manifest. See
 [your own apps on the SD card](#your-own-apps-on-the-sd-card).
 
 ### Python
 
-`F1` saves the script and runs it, then shows what it printed. `ESC` returns to
+For a new script, press `F2`, enter an unused name and press `ENTER`.
+Once the script has a name, `F1` saves it, runs it and shows what it printed. `ESC` returns to
 the editor, `ESC` again leaves for the launcher; `UP`/`DOWN` scroll the output.
 An error shows its traceback with the failing line number, and the view scrolls
 to it.
@@ -307,7 +345,7 @@ If a script prints more than the output pane holds, the **oldest** lines are
 dropped and the header says `(trimmed)`. That keeps the end of the output, which
 is where a traceback is.
 
-There is no `import` of your own modules yet, and `open()` raises — SD files
+There is no `import` of your own modules yet, and `open()` raises — files
 are reached through `calc.read_file`/`write_file` instead (below). `json` is
 available.
 
@@ -316,17 +354,20 @@ without leaving the calculator.
 
 ### The `calc` module
 
-`import calc` gives a script the calculator itself.
+`import calc` gives a script access to the calculator. Before running
+these examples, keep a copy of `a`, `l1`, `[A]` and your graph settings.
+The first `calc.plot` clears all seven Y= slots. Set RAD and `a+bi` in
+MODE to reproduce the examples.
 
 ```python
 import calc
 
-calc.eval("2 + 3 * sin(pi/4)")   # 4.121320343559642
+calc.eval("2 + 3 * sin(pi/4)")   # 4.121320343559642 in RADIAN mode
 calc.eval("2+3i")                 # (2+3j), in a+bi mode
 calc.eval("{1,2,3}+1")            # "{2,3,4}" — a list comes back as text
 
-calc.store("a", 42)               # same A-Z variables the calculator uses,
-calc.recall("a")                  #   and they survive a power cycle
+calc.store("a", 42)               # same lowercase variables as at Home
+calc.recall("a")                  # 42.0
 
 calc.diff("x^3-2*x", "x")         # "3*x^2 - 2"
 calc.integ("sin(x)", "x")         # "-1*cos(x)"
@@ -344,13 +385,14 @@ calc.show_graph()                 # shown when the script finishes
 calc.graph_zero("Y1", 0, 5)       # (2.0, 0.0)
 calc.graph_max("Y1", -5, 5)       # (x, y) of the maximum
 calc.graph_integral("Y1", 0, 3)   # -3.0
-calc.graph_deriv("Y1", 2)         # 4.0
+calc.graph_deriv("Y1", 2)         # about 4.0
 calc.graph_value("Y1", 3)         # (3.0, 5.0)
 ```
 
 ### Lists and matrices
 
 ```python
+import calc
 calc.set_list(1, [2, 4, 4, 4, 5, 5, 7, 9])
 calc.get_list(1)                  # [2.0, 4.0, ...]
 calc.stat_mean(1)                 # 5.0 — also stat_sum/min/max/stddev
@@ -358,7 +400,9 @@ calc.list_append(1, 12.5)         # grows l1 by one
 
 calc.det([[1, 2], [3, 4]])        # -2.0
 calc.inverse([[1, 2], [3, 4]])    # [[-2.0, 1.0], [1.5, -0.5]]
-calc.transpose(m); calc.rref(m)
+m = [[1, 2], [3, 4]]
+calc.transpose(m)
+calc.rref(m)
 calc.eigenvalues([[2, 1], [1, 2]])# [3.0, 1.0] — a flat list
 calc.set_matrix("A", [[1, 2], [3, 4]])
 calc.get_matrix("A")
@@ -369,11 +413,8 @@ list editor and in `stats`. Matrices are ordinary nested Python lists, except
 for `set_matrix`/`get_matrix`, which read and write the calculator's own
 `[A]`–`[J]`.
 
-**Use `calc.list_append` for logging, not a Python list.** A loop that
-collects a few hundred readings in a Python list will run the interpreter out
-of memory; the same loop through `list_append` costs essentially nothing,
-because the data lives where the calculator's lists live rather than in the
-script's own memory.
+Use `calc.list_append` for repeated readings. Keeping the data in the
+calculator's list storage avoids a growing copy on the Python heap.
 
 **Lists and matrices are saved when the script finishes**, not on every call —
 that is what keeps a logging loop fast. The trade is that a script you stop
@@ -400,7 +441,7 @@ the Y= editor shows. `plot()` returns the slot it used.
 number when the answer is one, a string when it is a list, a matrix or an
 algebraic expression.
 
-Three things to know:
+Keep these limits in mind.
 
 - **Variable names are strict.** One lowercase letter, or `"theta"` or
   `"ans"`. `calc.store("A", 1)` is an error rather than quietly writing
@@ -408,22 +449,19 @@ Three things to know:
 - **Some answers depend on the mode.** `calc.solve("x^2+1=0","x")` finds no
   solution in REAL mode and returns `['i', '-1*i']` in a+bi. Angle mode
   applies to `calc.eval` the same way it applies to typing.
-- **Call `calc` from the top of your script, not from deep inside it.** The
-  calculator's evaluator needs more stack than Python does. A `calc.eval`
-  works at the top level and inside one function; **inside two nested
-  functions it raises `ValueError: Not enough stack`**, and `calc.eval` of a
-  `solve(...)` is top-level only. Do the calculating up front and pass the
-  answers down.
-- **A loop that builds thousands of small strings can exhaust memory.**
-  `calc.eval("sin(" + str(i) + ")")` makes three throwaway strings every
-  time round; a few hundred iterations will fill the 40 KB Python heap. If
-  that happens the interpreter resets itself and says so — your script's
-  variables are lost, but the calculator keeps working and no power cycle is
-  needed. Building the expression once outside the loop avoids it.
+- **Keep calculation calls near the top level.** A nested call can fail
+  with `Not enough stack for eval` or `Not enough stack for solve()`.
+  Calculate first and pass the result down.
+- **Avoid building a new expression on every loop iteration.** Repeated
+  string construction and parsing can exhaust the Python heap. Use
+  ordinary Python operators for loop arithmetic.
 
 ### Drawing, keys and files
 
+Choose an unused path for the file example. `write_file` replaces its contents.
+
 ```python
+import calc
 calc.clear_screen("blue")            # the script now owns the screen
 calc.draw_rect(30, 50, 260, 140, "white", True)
 calc.draw_rect(30, 50, 260, 140, "red")        # outline
@@ -443,9 +481,9 @@ calc.read_file("/picocalc/data.txt")
 calc.file_exists("/picocalc/data.txt")
 ```
 
-**A script that draws owns the screen.** `clear_screen()` hands it over: your
-drawing stays up when the script finishes, instead of the output pane
-appearing. **`ESC` gives the screen back** to the editor — and `ESC` also stops
+**`clear_screen()` takes over the display.** The drawing stays visible
+when the script finishes. Other drawing calls alone still allow the output
+pane to appear. **`ESC` gives the screen back** to the editor — and `ESC` also stops
 a running script, so a drawing loop that never ends is not a reason to
 power-cycle.
 
@@ -479,8 +517,8 @@ tile in the launcher, next to Notepad and Python:
 /picocalc/apps/hello/main.py
 ```
 
-`app.txt` is one `key=value` per line — `#` starts a comment, and spacing and
-capitalisation of the key do not matter:
+Write one `key=value` pair per line in `app.txt`. Lines starting with `#`
+are comments. Spaces around `=` and key capitalization are optional.
 
 ```
 name=Hello
@@ -493,9 +531,9 @@ working app**: `name` falls back to the directory's name, `entry` to
 `main.py`. An `entry` may also be an absolute path, to share one script
 between tiles.
 
-Copy [`examples/apps/`](examples/apps/) onto a card to see both shapes: `hello`
-draws and keeps the screen, `quadratic` asks for numbers, prints its answers
-and plots the curve.
+Copy a folder from [`examples/apps/`](examples/apps/) into `/picocalc/apps/` on the SD card. `hello`
+draws and keeps the screen. `quadratic` writes `a`, `b`, `c` and replaces
+all Y= functions with the new plot. `periodic` uses an accompanying CSV.
 
 An app is the same interpreter the `RUN` key uses, on the same calculator —
 variables it stores are still there on the home screen afterwards. Two things
@@ -503,9 +541,7 @@ differ:
 
 - **`ESC` returns to the launcher**, not to the program editor. An app never
   touches the editor's buffer, so whatever you were writing there is safe.
-- **The card is scanned at boot** and whenever it is re-mounted. Adding an app
-  to a card that is already in the slot needs a reboot, or an eject and
-  re-insert.
+- **Restart with the SD card inserted** to pick up a newly installed app.
 
 An app that will not start is skipped rather than breaking the launcher, and
 says why over USB serial — usually an `entry` naming a file that is not there.

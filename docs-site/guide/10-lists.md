@@ -6,7 +6,7 @@ for applying a formula to many values at once.
 
 ## The six built-in lists
 
-`l1` through `l6`, lowercase like everything else.
+`l1` through `l6`, in lowercase.
 
 ```
 {1,2,3}->l1
@@ -66,12 +66,12 @@ a `{...}` literal, or any expression that produces a list.
 | `sort_asc(l)` | Sorted ascending |
 | `sort_desc(l)` | Sorted descending |
 
-Note that **`sort_asc` and `sort_desc` sort in place** — they reorder the
-stored list rather than returning a sorted copy. If the original order matters,
-copy the list first.
+A standalone call such as **`sort_asc(l1)`** or **`sort_desc(l1)`** reorders
+the stored list. Copy it first if you need the original order.
 
-`cumsum` and `delta_list` are inverses of each other, which is occasionally
-handy for converting between totals and increments.
+`delta_list` produces one fewer element. For example,
+`delta_list(cumsum({1,2,3}))` gives `{2,3}`. Keep the initial value if you
+need to reconstruct the totals.
 
 ## The list editor
 
@@ -95,8 +95,9 @@ Lists are not limited to the six built-ins. Storing to a name creates one:
 {1,2}->costs
 ```
 
-Names are **2 to 5 characters and must start with a letter**. A named list
-works anywhere `l1` works.
+Use **2 to 5 lowercase letters or digits**, starting with a letter.
+Avoid names beginning with `l` followed by a digit, function names and
+reserved words such as `ans` or `pi`.
 
 In the editor:
 
@@ -110,15 +111,15 @@ In the editor:
 
 | Limit | Value |
 |---|---|
-| Elements per list | 10,000 |
-| Lists in total | 20 |
+| Real elements per list | 10,000 |
+| Complex elements per list | 5,000 |
+| Named lists | 20, in addition to the six built-in lists |
 
-Exceeding these gives `List too long (max 10000)` or `Too many lists (20)`.
-Long lists are held in the calculator's external memory rather than its main
-RAM, so a 10,000-element list is genuinely usable rather than nominally
-allowed.
+The editor reports `List full (10000)` or `List full (5000)`. When all named slots
+are in use, the editor reports `Too many lists (20)` and a store can report
+`Too many named lists`. Available memory can also limit a calculation.
 
 ## Lists and matrices
 
 `list2mat(l1,l2)` builds a matrix whose columns are those lists;
-`mat2list([A],l1)` goes the other way. See [Matrices](13-matrices.md).
+`mat2list([A],l1,l2)` copies the first two columns back into those lists. See [Matrices](13-matrices.md).

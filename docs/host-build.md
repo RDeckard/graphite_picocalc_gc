@@ -6,15 +6,19 @@ a development machine — Linux and macOS both. Phase 6.4; see
 and [`docs/notes/decisions.md`](notes/decisions.md) D92–D98 for the
 decisions.
 
+From the repository root, use CMake, a native C compiler, a C++17
+compiler, Python 3 and `make`. The host target builds MicroPython from
+the same submodule as the firmware. It needs neither the Pico SDK nor
+the Arm toolchain.
+
 ```sh
+git submodule update --init --recursive
 cmake -B build/host -S host
 cmake --build build/host
-./build/host/graphite-shot --shot home.ppm
+export PICOCALC_HOME="$PWD/build/host/example-data"
+mkdir -p "$PICOCALC_HOME"
+./build/host/graphite-shot --shot build/host/home.ppm
 ```
-
-That is the whole of it. No SDK, no cross toolchain, and no packages
-beyond CMake and a C++17 compiler — the renderer writes PPM precisely so
-it needs no image library.
 
 ## What it is for
 
@@ -35,9 +39,8 @@ It also draws the documentation screenshots
 for one.** Every phase in this repo is Complete only when hardware-verified
 on both boards, and 6.4 does not change that rule for any other phase.
 
-- **No SRAM ceiling.** The host has a process address space. The Pico 1's
-  15.2 KB of free SRAM is the constraint that has bitten this project
-  hardest, and the host cannot feel it at all.
+- **No SRAM ceiling.** Check actual flash, static RAM and stack use on
+  each target. The desktop has a much larger address space.
 - **No FPU difference.** The Pico 1 has no hardware FPU; the host does.
   Floating-point results may agree here and not there.
 - **No core 1, and no strips by default.** The host draws whole frames.
@@ -80,19 +83,21 @@ app.
 unset. A directory under `apps/` with an `app.txt` is a launcher tile,
 exactly as on the card, so SD app loading is testable without a reader.
 
-Two deliberate differences from the device, both in
-`host/storage_posix.cpp`: directory listings are **sorted** (POSIX
-`readdir` order is filesystem-dependent, and the committed images must be
-byte-identical on macOS and Linux), and paths containing a `..` component
-are **refused** (the root is a directory inside someone's home, and paths
-are composed from user-supplied manifest data).
+For example, save a script as `$PICOCALC_HOME/demo.py` and run it with
+`./build/host/graphite-shot --run /picocalc/demo.py --shot build/host/demo.ppm`.
+The host uses a single directory. It cannot verify the device's choice of
+SD or flash at startup, persistence across OS changes or card errors.
+
+`host/storage_posix.cpp` sorts directory listings for reproducible output
+and rejects paths containing a `..` component.
 
 ## How the source list is shared
 
 `host/CMakeLists.txt` is its own `project()` — the root one is bound to the
 Pico SDK from its first lines and shares no toolchain, linker script or
-output format with a desktop binary. But it lists **no sources of its
-own**: both projects `include(cmake/graphite-sources.cmake)`.
+output format with a desktop binary. The two builds share the source lists
+in `cmake/graphite-sources.cmake`. The desktop build also adds its own
+entry point and implementations for the platform interfaces.
 
 That is D92, and the reason is a measurement rather than a preference. The
 downstream Luckfox fork made the same split with a *copy* of the list, and
@@ -101,10 +106,8 @@ the lists in `cmake/graphite-sources.cmake`, and both targets see it.**
 
 ## Adding platform coupling
 
-`src/` contains exactly **two** `#if !PICOCALC_HOST` guards
-(`gfx/framebuffer.cpp`, `apps/mode_screen.cpp`). That number is a
-deliberate metric, not an accident: shim headers were rejected in D94
-precisely because they would let the count grow silently.
+Keep platform-specific code behind an interface where possible. D94
+explains the cost of adding preprocessor guards to shared files.
 
 So when a shared file needs something Pico-specific, the first question is
 whether it belongs behind `platform::` instead. Three times in Phase 6.4

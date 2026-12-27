@@ -6,41 +6,20 @@ further.
 
 ## Why this is here
 
-[phase5-spec.md](../phases/phase5-spec.md) §13 lists "general-purpose
-(Risch-class) symbolic integration" as a non-goal, and §9 calls it
-"infeasible on this hardware". **That second phrasing is misleading and worth
-correcting**: the real obstacle is not memory, flash or CPU. Risch is a
-differential-algebra research topic — reasoning about towers of field
-extensions and square-free factorization over those towers — before it ever
-reaches arithmetic. The barrier is implementation effort and mathematical
-depth, not the RP2040.
+[The Phase 5 specification](../phases/phase5-spec.md) excludes general
+Risch-class symbolic integration. Implementing differential field
+extensions and their algebraic operations would go well beyond the
+calculator's integration rules. There are also concrete constraints in
+the current implementation.
 
-The evidence that hardware is not the binding constraint: DB48X fits a full
-symbolic engine, an RPL runtime and an equation library into **700 KB** on
-hardware with *less* RAM than the Pico 1 (128 KB vs. 264 KB). And no
-calculator CAS attempts full Risch — not TI-Nspire, not the HP-50G. That
-boundary is common across the entire calculator-CAS space, not something
-specific to this project.
-
-What genuinely shapes Phase 5 on this hardware, in descending order of how
-much it actually matters:
-
-- **`Expr::NUM` holds a `calc_t` (double).** A Sympy/Maxima-class CAS keeps
-  arbitrary-precision integers and rationals so exactness never degrades.
-  The fixed 32-byte node with a union has no bignum arm, and adding one means
-  variable-length node payloads — a redesign of the pool allocator, not "buy
-  more RAM". **This is the one genuinely architectural limit**; see
-  [ti-parity.md](../notes/ti-parity.md) §8.
-- No FPU on the Pico 1, so softfloat puts worst-case CAS operations around
-  ~0.5 s (spec §12) rather than milliseconds. A latency cost, not a
-  feasibility cutoff.
-- Pool placement: the `ExprPool` overlays the shared scratch arena rather
-  than reserving new SRAM (D41), which bounds a single operation to 22,528
-  bytes. That is a placement decision, not a ceiling on what a CAS can do.
-
-Everything else excluded from Phase 5 — systems of equations, limits, series,
-partial and implicit derivatives, unit arithmetic — is **scope chosen
-deliberately**, not a hardware verdict.
+- Numeric nodes in [the expression tree](../../src/math/cas/expr.hpp)
+  use floating-point values. Arbitrary-precision integer and rational
+  operations would require a representation for those values.
+- [The expression pool](../../src/math/cas/expr.cpp) shares a fixed
+  workspace with temporary arrays. Large intermediate expressions
+  can exhaust the space available to one calculation.
+- Pico 1 performs floating-point calculations in software. Measure the
+  runtime and stack on both boards before extending a transformation.
 
 ## Reading order, easiest to hardest
 
@@ -74,9 +53,8 @@ deliberately**, not a hardware verdict.
 
 5. **SymPy's Risch implementation** (source — browse the repo)
 
-   Reading real code alongside Bronstein's pseudocode is the recommended way
-   to actually absorb it. It is the only widely-used open-source
-   implementation that is genuinely complete rather than a heuristic subset.
+   Compare the implemented cases with Bronstein's pseudocode, paying
+   particular attention to restrictions on the input class.
    Discussion thread: <https://groups.google.com/g/sympy/c/bYHtVOmKEFs>
 
 ## Past the base algorithm
@@ -88,10 +66,9 @@ Generalization of Risch's algorithm to special functions (erf, Ei, …):
 
 ## What Phase 5 does instead
 
-The shipped integrator (`src/math/cas/integrate.cpp`, task 4D.16-4D.19) is a
-table lookup plus linearity, linear substitution, a power-rule
-generalization, and one level of integration by parts, with a numeric
-fallback for definite integrals it cannot do symbolically. That covers the
-overwhelming majority of high-school and early-college calculus, which is the
-stated target — see [ti-parity.md](../notes/ti-parity.md) §8 for the full
-comparison against TI-Nspire CX II CAS.
+The [integrator](../../src/math/cas/integrate.cpp) combines a table of
+known primitives, linearity, linear substitutions and one level of
+integration by parts. A definite integral can fall back to numerical
+integration. Failure to find a symbolic result leaves open whether an
+elementary antiderivative exists. See [ti-parity.md](../notes/ti-parity.md)
+for the original feature comparison.

@@ -19,8 +19,8 @@ $4$ — the parentheses make the negation part of the base.
 
 ## Case matters
 
-**Input is case-sensitive, and everything is lowercase**: function names,
-variable names and commands. `sin(0)` works; `SIN(0)` is a syntax error.
+Use lowercase for function names, scalar variables and commands. Type
+`sin(0)` for 0. Matrix names such as `[A]` use capitals.
 
 ## Natural math display
 
@@ -44,7 +44,7 @@ a decimal, in amber:
 | `1/3` | a stacked one-third |
 | `sin(pi/3)` | $\sqrt{3}/2$ |
 
-The special-angle trig forms work in both RADIAN and DEGREE mode.
+The last example uses RADIAN mode. In DEGREE mode, try `sin(60)`.
 
 To get the decimal instead, either press **`Alt+ENTER`**, or add **`>dec`** to
 the end of the expression. On an empty input line, `Alt+ENTER` re-runs the last
@@ -77,8 +77,8 @@ The distinction in that last row matters: the first two keys change what is in
 the input line, while `Alt`/`Ctrl` versions just scroll the display so you can
 read something further up.
 
-History survives a power cycle — it is stored on the SD card. `cls` clears the
-screen but keeps the history; `clrhist` erases the history itself.
+History is saved in the [storage selected at startup](02-variables-and-storage.md#persistence).
+`cls` clears the screen and keeps the history. `clrhist` erases the history.
 
 ## Display formats
 

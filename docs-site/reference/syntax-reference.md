@@ -15,7 +15,7 @@ to select the SYNTAX tab.
 ## STORE
 
 - `expr->a     store result in a`
-- `works for a-z and theta`
+- `a-z except e and i, plus theta`
 
 ## CONSTANTS
 
@@ -25,7 +25,7 @@ to select the SYNTAX tab.
 
 ## VARIABLES
 
-- `a-z, theta, ans (lowercase)`
+- `a-z except e and i, theta, ans`
 - `ans = last result`
 
 ## FACTORIAL
@@ -44,8 +44,8 @@ to select the SYNTAX tab.
 - `Results with a closed form`
 - `show in amber: sqrt(8) as`
 - `2√2, pi*2 as 2π, 1/3, and`
-- `sin(pi/3) as √3/2. Use >dec`
-- `or Alt+ENTER for a decimal.`
+- `sin(pi/3) = √3/2 in RAD.`
+- `Use >dec or Alt+ENTER.`
 
 ## ANGLE MODE
 
@@ -74,7 +74,7 @@ to select the SYNTAX tab.
 - `Use settings to adjust`
 - `brightness and timeout.`
 - `Alt+, dims. Alt+. brightens.`
-- `SD saves LCD and timeout.`
+- `Flash saves LCD and timeout.`
 - `Alt+Space lights the keys.`
 - `Key light starts off and`
 - `resumes after standby.`

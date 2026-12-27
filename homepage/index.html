@@ -120,23 +120,20 @@
       <p class="tagline">
         A TI-83/84-inspired graphing calculator, running as firmware on the
         ClockworkPi PicoCalc. Graphing, statistics, matrices, complex numbers,
-        a symbolic CAS and on-device Python — on a microcontroller with
-        264&nbsp;KB of RAM.
+        a symbolic CAS and on-device Python. The RDeckard fork adds
+        internal storage, standby and a return to the SD boot menu.
       </p>
       <div class="badges">
-        <span class="badge">v0.5.2</span>
+        Upstream base <span class="badge">v0.5.2</span>
         <span class="badge">RP2040 &amp; RP2350</span>
         <span class="badge">C++17</span>
         <span class="badge">MicroPython</span>
       </div>
       <div class="buttons">
-        <a class="btn" href="https://github.com/moodoki/graphite_picocalc_gc/releases/latest/download/picocalc_graphcalc-pico.uf2">
-          Download for Pico 1<small>RP2040 · .uf2</small>
+        <a class="btn" href="https://github.com/RDeckard/graphite_picocalc_gc/blob/main/docs-site/getting-started/build-and-flash.md">
+          Install this fork<small>Pico 1 · Pico 2 W</small>
         </a>
-        <a class="btn" href="https://github.com/moodoki/graphite_picocalc_gc/releases/latest/download/picocalc_graphcalc-pico2.uf2">
-          Download for Pico 2<small>RP2350 · .uf2</small>
-        </a>
-        <a class="btn ghost" href="https://github.com/moodoki/graphite_picocalc_gc">
+        <a class="btn ghost" href="https://github.com/RDeckard/graphite_picocalc_gc">
           Source on GitHub<small>MIT / GPL-2.0 — see notice</small>
         </a>
       </div>
@@ -163,7 +160,7 @@
         <h3>Calculating</h3>
         <p>Natural math display with stacked fractions and raised exponents.
         Exact forms where they exist — <code>sqrt(8)</code> shows as 2√2,
-        <code>sin(pi/3)</code> as √3/2.</p>
+        <code>sin(pi/3)</code> in radians as √3/2.</p>
       </div>
       <div class="card">
         <h3>Graphing</h3>
@@ -197,14 +194,14 @@
         <h3>Python on the device</h3>
         <p>Embedded MicroPython: write a script on the calculator, run it, and
         <code>import calc</code> to evaluate, graph, use the CAS, and read and
-        write the calculator's variables. A folder on the SD card becomes its
-        own app.</p>
+        write the calculator's variables. Add an app manifest and a script to a folder
+        under <code>/picocalc/apps/</code> on the SD card.</p>
       </div>
       <div class="card">
         <h3>Files and screenshots</h3>
         <p>An app launcher, Notepad, and a file browser with move, rename and
-        delete. <code>Alt+P</code> saves any screen as a PNG on the SD
-        card.</p>
+        delete. <code>Alt+P</code> saves calculator screens as PNG files on
+        a writable SD card. It cannot capture Python graphics.</p>
       </div>
     </div>
   </div>
@@ -216,7 +213,7 @@
     <div class="scroll">
       <table>
         <thead>
-          <tr><th></th><th>Pico 1 H (RP2040)</th><th>Pico 2 H (RP2350)</th></tr>
+          <tr><th></th><th>Pico 1 (RP2040)</th><th>Pico 2 W (RP2350)</th></tr>
         </thead>
         <tbody>
           <tr><td class="muted">CPU</td><td>2× Cortex-M0+ @ 125 MHz</td><td>2× Cortex-M33 @ 150 MHz</td></tr>
@@ -227,10 +224,10 @@
       </table>
     </div>
     <p class="muted" style="margin-top:1.25rem">
-      Both are supported targets, built from one source tree for every
-      release. Each release's notes say which boards it was tested on.
-      Hardware differences stay inside the platform layer; the calculator
-      itself does not know which chip it is running on.
+      Use the <code>pico</code> build for Pico 1 and <code>pico2_w</code>
+      for Pico 2 W. Settings stay in internal flash. Start with a card
+      to use its files, or without one for a separate set in flash.
+      Restart to switch between the two.
     </p>
   </div>
 </section>
@@ -238,11 +235,22 @@
 <section>
   <div class="wrap">
     <h2>Install</h2>
-    <p>Hold <strong>BOOTSEL</strong> while plugging in USB-C, then drop the
-    <code>.uf2</code> onto the volume that appears. That is the whole
-    procedure.</p>
-    <p class="muted">Already running Graphite? <span class="mono">Home → F3 MODE →
-    “Reboot to bootloader”</span> saves reaching for the button.</p>
+    <p>With <a href="https://github.com/RDeckard/uf2loader">UF2 Loader</a>,
+    use the current PCVOL1 menu and the packaged <code>Graphite.uf2</code>
+    for your board. Keep the same FAT32 card for backups. Hold
+    <strong>F1</strong> at power-on and select the package for review.</p>
+    <p>To return to the menu once, save any open note or program with
+    <strong>F2</strong> and select <strong>Home → F3 MODE → Bootloader (SD)</strong>
+    or type <code>bootloader</code> at Home.</p>
+    <p>For standalone installation, connect to the Pico module's
+    <strong>micro-USB</strong> port in BOOTSEL mode and use the raw firmware
+    file. USB programming bypasses the SD backup and can overwrite the
+    resident loader or internal data. Read the
+    <a href="https://github.com/RDeckard/graphite_picocalc_gc/blob/main/docs-site/getting-started/build-and-flash.md">installation guide</a>
+    first.</p>
+    <p class="muted">The <a href="https://github.com/moodoki/graphite_picocalc_gc/releases/tag/v0.5.2">upstream v0.5.2 downloads</a>
+    are standalone builds for Pico 1 and Pico 2. They lack this fork's
+    internal storage, standby and SD menu integration.</p>
   </div>
 </section>
 
@@ -250,17 +258,17 @@
   <div class="wrap">
     <h2>Documentation</h2>
     <ul class="links">
-      <li><a href="https://github.com/moodoki/graphite_picocalc_gc/blob/main/USAGE.md">Using the calculator</a>
+      <li><a href="https://github.com/RDeckard/graphite_picocalc_gc/blob/main/USAGE.md">Using the calculator</a>
         <span>Screens, keys, and why the bindings use Alt rather than Shift.</span></li>
-      <li><a href="https://github.com/moodoki/graphite_picocalc_gc/blob/main/FEATURES.md">Features</a>
+      <li><a href="https://github.com/RDeckard/graphite_picocalc_gc/blob/main/FEATURES.md">Features</a>
         <span>The full capability list.</span></li>
-      <li><a href="https://github.com/moodoki/graphite_picocalc_gc/blob/main/ROADMAP.md">Roadmap</a>
+      <li><a href="https://github.com/RDeckard/graphite_picocalc_gc/blob/main/ROADMAP.md">Roadmap</a>
         <span>What is built, what is next, and the spec behind each phase.</span></li>
-      <li><a href="https://github.com/moodoki/graphite_picocalc_gc/blob/main/CONTRIBUTING.md">Contributing</a>
+      <li><a href="https://github.com/RDeckard/graphite_picocalc_gc/blob/main/CONTRIBUTING.md">Contributing</a>
         <span>Build it, test it on a host, and the layer rules.</span></li>
-      <li><a href="https://github.com/moodoki/graphite_picocalc_gc/blob/main/docs/notes/decisions.md">Decision log</a>
+      <li><a href="https://github.com/RDeckard/graphite_picocalc_gc/blob/main/docs/notes/decisions.md">Decision log</a>
         <span>Why things are the way they are — including what went wrong.</span></li>
-      <li><a href="https://github.com/moodoki/graphite_picocalc_gc/blob/main/docs/architecture.md">Architecture</a>
+      <li><a href="https://github.com/RDeckard/graphite_picocalc_gc/blob/main/docs/architecture.md">Architecture</a>
         <span>Layers, ownership, and what may include what.</span></li>
     </ul>
     <p class="muted" style="margin-top:1.5rem">
@@ -275,7 +283,7 @@
 
 <section>
   <div class="wrap">
-    <h2>Support the project</h2>
+    <h2>Support the upstream project</h2>
     <p class="muted" style="max-width:44rem">
       Graphite is free and open source, built for the fun of it. If it is
       useful to you and you would like to say thanks, there is a tip jar — no
@@ -283,10 +291,10 @@
     </p>
     <div class="buttons" style="margin-top:1.25rem">
       <a class="btn coffee" href="https://buymeacoffee.com/moodoki">
-        ☕ Buy me a coffee<small>buymeacoffee.com/moodoki</small>
+        ☕ Support moodoki<small>buymeacoffee.com/moodoki</small>
       </a>
       <a class="btn ghost" href="https://github.com/moodoki/graphite_picocalc_gc/issues">
-        Report a bug<small>Or ask for a feature</small>
+        Upstream issues<small>For the original firmware</small>
       </a>
     </div>
   </div>
@@ -299,7 +307,7 @@
       GPL-2.0 display and keyboard drivers, so the firmware as a whole is
       distributed under GPL-2.0; the bitmap fonts carry their own upstream
       licences. Full component table in
-      <a href="https://github.com/moodoki/graphite_picocalc_gc/blob/main/NOTICE.md">NOTICE.md</a>.
+      <a href="https://github.com/RDeckard/graphite_picocalc_gc/blob/main/NOTICE.md">NOTICE.md</a>.
     </p>
     <p>
       Built on <a href="https://github.com/laingcc/Picocalc-Coyote-OS">Coyote OS</a>

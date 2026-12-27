@@ -12,23 +12,12 @@ All third-party code used in this project, with sources, versions, and licenses.
 | clangd / clang-format / clang-tidy | $\geq$ 18 | Apache 2.0 with LLVM exceptions | https://clangd.llvm.org |
 | Python | $\geq$ 3.10 | PSF | https://python.org |
 
-## Desktop target (Phase 6.4)
+## Desktop target
 
-The host build (`docs/host-build.md`) adds **no dependency at all** beyond
-what is already in the table above: a C++17 compiler, CMake and Python. That
-is deliberate rather than fortunate — D93 landed the dependency-free headless
-renderer before the SDL window precisely so that nothing would stand between
-CI and a documentation image, and so the docs image set could be regenerated
-on a runner with nothing installed.
-
-It does need `drivers/micropython` checked out, since it builds the same
-embed tree the firmware does (D96, Phase 6.4.3). That is an existing
-submodule, not a new dependency.
-
-**SDL2 arrives with Phase 6.4.5**, for the interactive `graphite-desktop`
-window only. When it does it is a *developer* dependency and never a
-firmware one: `graphite-shot`, the docs images and CI must keep building
-without it.
+[The host build](host-build.md) needs native C and C++17 compilers,
+CMake, Python 3, `make` and the pinned MicroPython submodule. Even with
+Ninja as the CMake generator, `make` builds the MicroPython embed package.
+`graphite-shot` writes PPM images without a GUI library.
 
 ## Pico SDK (build dependency)
 
@@ -50,7 +39,7 @@ These live in `drivers/` as read-only copies. They are vendored (not git submodu
 | `drivers/pwm_sound/` | Coyote OS | `e86cf36d` | GPL-2.0 | PWM piezo buzzer driver |
 | `drivers/fatfs/` | http://elm-chan.org/fsw/ff/ | R0.15a | BSD-style (FatFs license) | SD card FAT32 filesystem |
 
-Note: GPL-2.0 vendored drivers make the combined firmware GPL-2.0 when distributed. Fine for this personal-use project; revisit before any public release.
+See [NOTICE.md](../NOTICE.md) for the combined firmware license and component notices.
 
 ## Source dependencies (Phase 1)
 
@@ -58,12 +47,11 @@ Note: GPL-2.0 vendored drivers make the combined firmware GPL-2.0 when distribut
 |---------|---------|---------|--------|----------|
 | tinyexpr (C) | `4a7456e` (2025-12-12) | Zlib | https://github.com/codeplea/tinyexpr | Numeric expression parsing & evaluation |
 
-Chose the original C `tinyexpr` over `tinyexpr++`: the C version is a single ~900-line
-`.c`/`.h` pair with a plain C ABI (no exceptions/STL — a natural fit for `-fno-exceptions`
-`-fno-rtti`), and the extended function library the spec wants is registered from our C++
-side anyway (`src/math/functions.cpp`). tinyexpr++ pulls in `std::` machinery and 68+
-`throw` sites we'd have to compile around. Vendored to `drivers/tinyexpr/`; built with
-`-DTE_POW_FROM_RIGHT` for TI-style right-associative `^`.
+The C implementation in `drivers/tinyexpr/` is built with
+`-DTE_POW_FROM_RIGHT` for right-associative powers. See
+[`src/math/catalog.cpp`](../src/math/catalog.cpp) for the function catalog
+and [`cmake/graphite-sources.cmake`](../cmake/graphite-sources.cmake)
+for the shared sources.
 
 ## Source dependencies (Phase 3)
 
@@ -99,6 +87,14 @@ git submodule update --init --recursive
 
 The build fails with an explicit message if that has not been run.
 
+### LittleFS for internal storage
+
+The firmware also compiles `lfs2.c` and `lfs2_util.c` from
+`drivers/micropython/lib/littlefs/` in the same pinned checkout.
+The library header identifies LittleFS 2.11, with the BSD-3-Clause
+license. This backend is linked into `picocalc_graphcalc` only. The
+desktop and standalone diagnostics targets do not use it.
+
 ## Reference projects (NOT linked or vendored, used for design only)
 
 | Project | License | Purpose |
@@ -106,17 +102,17 @@ The build fails with an explicit message if that has not been run.
 | Delta Pico (`rbop`) | MIT | Natural math renderer architecture reference |
 | DB48X | GPL v3 | Embedded CAS architecture reference |
 
-We borrow design ideas (layout-node tree, expression rewriting strategies) but no code is copied from GPL-licensed sources into this project.
+These two projects are design references for the layout tree and expression rewriting.
 
 ## Adding a dependency
 
 1. **Open an issue or write a note in `docs/notes/decisions.md`** describing what the dependency provides and why it's needed.
-2. **Verify the license** is compatible with this project (currently TBD — defaulting to "personal use, license TBD").
+2. **Verify the license** is compatible with the distribution terms in [NOTICE.md](../NOTICE.md).
 3. **Vendor** rather than git-submodule unless you actually want to track upstream:
    - Copy source into `drivers/<name>/` or `src/<subsystem>/<name>/`
    - Add a row to the table above with source URL, version, and license
    - Note the commit SHA (or release version) — it makes future updates traceable
-4. **Update `CMakeLists.txt`** to compile the new sources and link them.
+4. **Update the build** in `CMakeLists.txt` and, for shared sources, `cmake/graphite-sources.cmake`.
 5. **Run lint and build**.
 6. **Commit** with message: `deps: add <name> for <purpose>`.
 
@@ -125,5 +121,5 @@ We borrow design ideas (layout-node tree, expression rewriting strategies) but n
 1. Verify nothing references it: `grep -r '<header-name>' src/`
 2. Delete its directory from `drivers/` or wherever it lives.
 3. Remove its row from the table.
-4. Update `CMakeLists.txt`.
+4. Update the CMake files and [NOTICE.md](../NOTICE.md) as needed.
 5. Commit: `deps: remove <name>`.

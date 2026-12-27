@@ -2,8 +2,8 @@
 
 ## Trace
 
-**`F4`** toggles trace. It works from any screen — if you are not on the graph,
-`F4` takes you there and starts tracing.
+Press **`F4`** on the graph to toggle trace. At Home, `F4` opens the
+graph and starts tracing.
 
 | Key | Action |
 |-----|--------|
@@ -27,56 +27,45 @@ are the function's, not an approximation from where a pixel happened to land.
 
 ## The CALC menu
 
-**`F6`** on the graph screen, or the typed command `calc`, opens graph
-analysis. Everything here is numeric and cursor-driven — you point at roughly
-where you want an answer and the calculator finds it precisely.
+Press **`F6`** on a graph, or type `calc` at Home. CALC works on
+function, parametric and polar curves. For a sequence, use trace or the
+table instead.
 
-| Item | Finds |
+## Using the cursor
+
+Move along a curve with `LEFT` and `RIGHT`. Switch curves with `UP` and
+`DOWN` before confirming your selection. Press `ENTER` at each prompt.
+`ESC` cancels.
+
+| Item | What to select |
 |---|---|
-| **value** | $y$ at an $x$ you type |
-| **zero** | A root, between two bounds you place |
-| **minimum** | A local minimum, within bounds |
-| **maximum** | A local maximum, within bounds |
-| **intersect** | Where two curves cross |
-| **dy/dx** | The numeric derivative at a point |
-| **$\int f(x)\,dx$** | The numeric integral between two bounds |
+| **value** | A point on the curve |
+| **zero** | Left bound, right bound and a guess near the root |
+| **minimum**, **maximum** | Left bound, right bound and a guess |
+| **intersect** | First curve, a different second curve and a guess near the crossing |
+| **dy/dx** | The point at which to estimate the slope |
+| **integral** | Lower and upper limits |
 
-`ENTER` places each bound or point; `ESC` cancels.
+For example, to find the positive root of `x^2-4`, choose **zero**, mark
+a point near 1 and a point near 3, then move near 2 and confirm. Use
+bounds that isolate one feature on a continuous part of the curve. A
+sign change across a discontinuity need not indicate a root.
 
-All of it works across function, parametric and polar modes.
+For zero and extrema, parametric mode uses the y component at `t` and
+polar mode uses the radius at `theta`. Intersect compares the two y
+components or radii at the **same parameter**. Two parametric curves can
+have equal y coordinates at a given `t` even if their x coordinates differ.
 
-## How bounded operations work
-
-Zero, minimum, maximum and the integral all ask for a **left bound** and a
-**right bound**, then work inside that interval:
-
-1. Move the cursor left of the feature, `ENTER`.
-2. Move right of it, `ENTER`.
-3. The answer appears.
-
-This is why they are reliable on functions with several roots — you are telling
-the calculator which one you mean. If the interval contains no root, or the
-function is undefined somewhere inside it, you get a message saying so
-(`Undefined in interval`) rather than a wrong number.
-
-**intersect** works the same way but asks you to pick the two curves first.
+Trace follows sampled points. CALC estimates the result numerically.
+For an extremum the bounds control the search, even though the screen
+also prompts for a guess.
 
 ## Results go into variables
 
-A root is written back to both **`x`** and **`ans`**, so you can use it
-immediately in the next calculation without copying digits off the screen.
+On success the calculator writes the location to **`x`**, **`t`** or
+**`theta`** depending on the graph mode. **`ans`** receives that same
+location for zero and intersect, the derivative or integral for those
+operations, or the y coordinate for value and extrema.
 
-That also means finding a root overwrites whatever was in `x` — see
-[Variables and storage](02-variables-and-storage.md).
-
-## Trace versus CALC
-
-They answer different questions and it is worth being clear which you want:
-
-- **Trace** reads off values *you navigate to*. Good for exploring the shape of
-  a curve.
-- **CALC** finds features *precisely*, wherever they are in the interval you
-  give. Good for answers.
-
-Tracing to what looks like a minimum gives you the nearest sample point. CALC's
-minimum gives you the minimum.
+See [Variables and storage](02-variables-and-storage.md) before using a
+graph variable to keep a result.

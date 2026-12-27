@@ -1,32 +1,24 @@
 # Hardware
 
-The firmware runs on the [ClockworkPi PicoCalc](https://www.clockworkpi.com/picocalc):
-a swappable Raspberry Pi Pico module mounted on the ClockworkPi v2.0
-mainboard, which provides the display, keyboard, audio, storage, and
-power peripherals shared across all Pico module variants.
+This fork targets two Raspberry Pi modules on the ClockworkPi PicoCalc
+mainboard. Check the marking on the module before choosing a UF2.
 
-## Pico module comparison
-
-| | Pico 1 H (RP2040) | Pico 2 H (RP2350) |
+| | Pico 1 | Pico 2 W |
 |---|---|---|
-| CPU | 2x Cortex-M0+ @ 133 MHz (overclockable to 200-250 MHz) | 2x Cortex-M33 @ 150 MHz |
-| SRAM | 264 KB | 520 KB |
-| Flash | 2 MB | 4 MB |
-| FPU | None (software float via ROM routines) | Single-precision hardware |
+| Chip | RP2040 | RP2350 |
+| CPU | Two Cortex-M0+ cores at 125 MHz | Two Cortex-M33 cores at 150 MHz |
+| SRAM | 264 KiB | 520 KiB |
+| Flash | 2 MiB | 4 MiB |
+| SD package directory | `pico1-apps/` | `pico2-apps/` |
 
-Both boards are supported and hardware-verified; either works.
+The mainboard provides a 320 by 320 display, a keyboard controlled by
+an STM32, 8 MiB of external RAM, a full-size SD card slot and USB-C
+charging. For direct USB programming use the **micro-USB port on the
+Pico module**. If UF2 Loader is installed, use the
+[SD package](../getting-started/build-and-flash.md#install-with-uf2-loader)
+to preserve the resident loader and protect internal data.
 
-## Mainboard peripherals (shared across both boards)
-
-- **Display**: 4-inch IPS LCD, 320x320 pixels, RGB565, over 4-wire SPI.
-- **Keyboard**: 67-key QWERTY, scanned by an onboard STM32
-  co-processor and read over I2C.
-- **Memory**: 8 MB PSRAM (SPI-attached) plus a full-size SD card slot
-  (32 GB card included) for programs, variables, history, and
-  configuration.
-- **Audio**: a PWM-driven piezo buzzer.
-- **Power**: an 18650 Li-ion cell with USB-C charging; the status bar
-  shows a cached battery reading, refreshed periodically.
-
-See the main repository's `docs/hardware.md` for the full developer-
-facing hardware reference (pinouts, benchmarks, schematics).
+Settings live in flash. The SD card present at startup determines where
+Graphite saves files. See [Persistence](../guide/02-variables-and-storage.md#persistence)
+and the [hardware reference](https://github.com/RDeckard/graphite_picocalc_gc/blob/main/docs/hardware.md)
+for pin assignments.

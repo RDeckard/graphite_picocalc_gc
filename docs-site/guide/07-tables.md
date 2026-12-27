@@ -22,7 +22,8 @@ Open it with **`F5`** from the graph screen.
 |---|---|
 | Function | `x`, then `Y1`, `Y2`, … |
 | Parametric | `T`, then `X1T`, `Y1T`, … |
-| Polar | `th`, then `r1`, `r2`, … |
+| Polar | `θ`, then `r1`, `r2`, … |
+| Sequence | `n`, then enabled sequences `u`, `v`, `w` |
 
 With several slots enabled there are more columns than fit on screen; `LEFT`
 and `RIGHT` scroll them sideways. The independent-variable column stays put so

@@ -32,7 +32,7 @@ if [[ "$(uname)" == "Darwin" ]]; then
   if [[ -z "${MOUNT:-}" ]]; then
     echo "ERROR: No Pico in BOOTSEL mode detected." >&2
     echo "  1. Hold BOOTSEL on the PicoCalc / Pico" >&2
-    echo "  2. Connect USB-C" >&2
+    echo "  2. Connect the Pico module’s micro-USB port" >&2
     echo "  3. Wait for /Volumes/RPI-RP2 or /Volumes/RP2350 to mount" >&2
     exit 1
   fi

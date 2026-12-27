@@ -1,14 +1,8 @@
 # docs-site — plain-markdown source, three outputs
 
-This tree is the single source for all user-facing documentation. It is
-**not** MkDocs-specific — no admonitions (`!!! note`), no `pymdownx`
-extensions, no `{: attrs}` blocks. Plain CommonMark (plus `$...$` /
-`$$...$$` math, which every consumer below already understands) so the
-same files render acceptably in a GitHub wiki, through pandoc, and in a
-future MkDocs Material site.
-
-See `docs/notes/docs-site-plan.md` for the original planning note and its
-2026-08-03 follow-up recording this shape.
+These Markdown pages form the user guide. Use relative page links,
+tables and `$...$` or `$$...$$` math. Avoid extensions that require a
+particular site generator.
 
 ## How the pipeline works
 
@@ -16,13 +10,13 @@ See `docs/notes/docs-site-plan.md` for the original planning note and its
 docs-site/SUMMARY.md   <- nav order + titles (the only source of truth)
 docs-site/**/*.md      <- page content
         │
-        ├── scripts/gen-doc-reference.py  → docs-site/reference/*.md (generated, committed)
+        ├── scripts/gen-doc-reference.py  → three generated reference pages
         ├── scripts/gen-wiki.sh           → build/wiki/*.md (gitignored, flat GitHub-wiki tree)
         └── scripts/gen-offline.sh        → build/offline/*.md(+.html/.pdf) (gitignored bundle)
 ```
 
 `SUMMARY.md` is a plain nested markdown list of relative links (mdBook
-style). All three generators parse it to get page order and titles — it
+style). The wiki and offline generators use it for page order and titles. It
 is the only place page order is declared. Add a page by:
 
 1. Creating the `.md` file under `docs-site/`.
@@ -65,65 +59,29 @@ flattens `docs-site/**/*.md` with this deterministic rule:
 
 ## Publishing to the wiki
 
-`gen-wiki.sh` only builds `build/wiki/` locally — it does not push.
-Publishing is either:
+Run `./scripts/gen-wiki.sh` from the repository root to preview the
+flattened pages in `build/wiki/`. It writes local files only.
 
-**Manual** (any time):
+For a manual update, check out the **intended fork's wiki** separately,
+copy in the generated pages, review the diff and publish only approved
+changes. Check for pages maintained directly on the wiki before removing
+any files.
 
-```bash
-./scripts/gen-wiki.sh
-git clone git@github.com:moodoki/graphite_picocalc_gc.wiki.git /tmp/gpc-wiki
-rsync -a --delete --exclude .git build/wiki/ /tmp/gpc-wiki/
-cd /tmp/gpc-wiki
-git add -A
-git commit -m "Sync wiki from docs-site/"
-git push
-```
-
-**CI** (`.github/workflows/docs.yml`, `publish-wiki` job): runs the same
-steps automatically, but only when a `WIKI_TOKEN` repository secret is
-present (`GITHUB_TOKEN` cannot push to the wiki repo — wikis are a
-separate git remote GitHub does not extend the default token's
-permissions to). The job's steps are individually gated with
-`if: env.WIKI_TOKEN != ''` so CI stays green with the secret absent; it
-simply skips wiki publishing until one is added. Note the gate has to be
-on the *steps*, not the job — the `secrets` context is not available in a
-job-level `if` (only `github`/`needs`/`vars`/`inputs` are), so
-`if: ${{ secrets.WIKI_TOKEN != '' }}` on the job would fail the whole
-workflow file with "Unrecognized named-value: 'secrets'".
-
-### One-time PAT setup (do this to enable the CI wiki-publish step)
-
-1. GitHub → Settings → Developer settings → Personal access tokens →
-   Fine-grained tokens → **Generate new token**.
-2. Resource owner: `moodoki`. Repository access: only
-   `graphite_picocalc_gc`.
-3. Permissions: **Contents: Read and write** (wiki pages are pushed over
-   the repo's wiki git remote, which fine-grained PATs cover via the
-   Contents permission plus wiki access — if the fine-grained token
-   can't push to the `.wiki.git` remote in practice, fall back to a
-   classic PAT with the `repo` scope instead).
-4. Copy the token. Repo → Settings → Secrets and variables → Actions →
-   **New repository secret** → name it `WIKI_TOKEN`, paste the value.
-5. Re-run (or wait for) the `docs` workflow — the `publish-wiki` job
-   will pick it up automatically.
-
-**Done 2026-08-10**: the `WIKI_TOKEN` secret is configured and the wiki
-publishes automatically on every push to `main` that touches `docs-site/`.
-The manual route above still works and is the fallback if the token expires —
-which it will, deliberately: the token is a full repo-write credential, since
-GitHub has no wiki-only permission, so it carries an expiry rather than living
-forever. When it lapses the `Publish wiki` job goes red on `main` and the wiki
-simply stops updating; nothing is lost, and the fix is to regenerate the token
-and update the secret.
+The `publish-wiki` job in `.github/workflows/docs.yml` can synchronize
+the repository's own wiki on pushes to `main` after the Markdown and
+reference checks pass. Its steps are skipped without the `WIKI_TOKEN`
+secret. Before enabling it, confirm the destination wiki is initialized
+and dedicated to this output. The sync deletes pages outside the generated
+tree. Keep any token with wiki write access in the repository's Actions
+secrets.
 
 ## Offline bundle
 
 `gen-offline.sh` always produces a single concatenated markdown file
 (`build/offline/picocalc-gc-guide.md`, stdlib/shell only, no external
 dependency — the guaranteed-available output). If `pandoc` is on `PATH`
-it additionally produces a self-contained single-file HTML and a PDF
-from the same concatenation. If pandoc is missing, the script prints
+it attempts to produce a self-contained HTML file and a PDF. Check the
+output files, since PDF generation also needs a LaTeX engine. If pandoc is missing, the script prints
 `brew install pandoc` and exits 0 (not a failure — the markdown bundle
 alone is still useful).
 

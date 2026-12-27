@@ -3,8 +3,8 @@
 Two related tools: **`dist`** computes probabilities from a distribution, and
 **`test`** runs hypothesis tests and confidence intervals.
 
-Both are also available as ordinary functions you can type into an expression —
-the screens are a convenience, not a separate system.
+You can also call distribution functions in expressions. Use the inference
+screen for tests and confidence intervals.
 
 ## Distributions
 
@@ -37,7 +37,7 @@ arguments **must be integers**.
 
 ### Two things that catch people out
 
-**The CDF takes two bounds, not one.** `normal_cdf(lo, hi, mu, sd)` is
+**Continuous CDFs take two bounds.** `normal_cdf(lo, hi, mu, sd)` is
 $P(lo \le X \le hi)$ — an interval, not a lower tail. For an open tail, pass a
 huge bound: use `-1e99` for "no lower limit" and `1e99` for "no upper limit".
 
@@ -72,10 +72,9 @@ Where it applies, a test offers two input sources:
 Choose Data when you have the observations; it is fewer numbers to type and
 fewer chances to mistype one.
 
-## Using them from an expression
+## Distribution functions in expressions
 
-Everything above is a function. For a one-off, typing it is faster than opening
-a screen:
+Here are three examples to try at Home.
 
 ```
 normal_cdf(-1e99, 1.96, 0, 1)      0.9750021049

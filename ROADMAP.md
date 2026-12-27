@@ -1,9 +1,14 @@
 # Roadmap and status
 
+This roadmap records upstream Graphite milestones. For this fork's standby,
+internal storage and SD menu support on Pico 1 and Pico 2 W, see the
+[installation guide](docs-site/getting-started/build-and-flash.md) and
+[storage guide](USAGE.md#storage).
+
+## Upstream baseline
+
 Current release: **[v0.5.2](https://github.com/moodoki/graphite_picocalc_gc/releases/tag/v0.5.2)**
-— prebuilt UF2s for both boards, built in CI with the pinned ARM GNU Toolchain
-16.2.rel1. Both targets build clean; the host suite is 23 files / 5,864
-checks, green.
+provides standalone Pico 1 and Pico 2 UF2s. Build this fork for SD deployment.
 
 ## Phases
 

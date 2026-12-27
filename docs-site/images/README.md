@@ -1,9 +1,11 @@
 # Generated screenshots
 
 **Do not edit these images by hand.** Every `.png` here is drawn by the
-firmware itself, running as a native application, and regenerated with:
+firmware renderer in the [host build](../../docs/host-build.md). From the
+repository root, initialize the MicroPython submodule before configuring.
 
 ```sh
+git submodule update --init --recursive
 cmake -B build/host -S host && cmake --build build/host
 python3 scripts/gen-doc-images.py
 ```

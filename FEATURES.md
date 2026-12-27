@@ -4,8 +4,8 @@ What Graphite does, organized by capability. For the order things were built in
 and what's still ahead, see [ROADMAP.md](ROADMAP.md); for how to drive it, see
 [USAGE.md](USAGE.md).
 
-Everything below is implemented and hardware-verified on both the Pico 1 H
-(RP2040) and Pico 2 H (RP2350) unless noted.
+For Pico 1 and Pico 2 W installation instructions, see
+[Build and flash](docs-site/getting-started/build-and-flash.md).
 
 ## Calculating
 
@@ -22,13 +22,13 @@ Everything below is implemented and hardware-verified on both the Pico 1 H
   and `>frac`).
 - **Exact-form results** — a result with a clean closed form is typeset in
   amber instead of a decimal: `sqrt(8)` as `2√2`, `1/sqrt(2)` as `√2/2`,
-  `pi*2` as `2π`, `1/3` as a stacked fraction, `sin(pi/3)` as `√3/2` (special
-  angles, in both RADIAN and DEGREE). `Alt+ENTER` or a trailing `>dec` gives
+  `pi*2` as `2π`, `1/3` as a stacked fraction, `sin(pi/3)` in RADIAN
+  or `sin(60)` in DEGREE as `√3/2`. `Alt+ENTER` or a trailing `>dec` gives
   the decimal.
 - **Scientific constants and unit conversions** on the home screen.
-- **Persistence** — history, variables, graph state, lists, matrices and
-  display settings all survive a power cycle, stored on the SD card with
-  automatic migration between firmware format versions.
+- **Persistence** — preferences live in internal flash. History, variables,
+  graph data, lists, matrices and files use the SD card if present at startup
+  or a separate internal store if absent. See [Storage](USAGE.md#storage).
 
 ## Graphing
 
@@ -50,15 +50,14 @@ Everything below is implemented and hardware-verified on both the Pico 1 H
 ## Data, statistics and inference
 
 - **Six data lists** ($L_1 \ldots L_6$) plus **named lists**, backed by a shared
-  `Array` primitive that transparently spills to PSRAM past 256 elements, with
-  a spreadsheet-style editor.
+  array store, with a spreadsheet-style editor. Complex lists and real
+  lists over 256 elements use external RAM.
 - **Descriptive statistics** — 1-var and 2-var.
 - **Regression** — all ten TI-style models.
-- **Probability distributions** (PDF / CDF / inverse) for normal, $t$,
-  $\chi^2$, $F$, binomial, Poisson and geometric.
+- **Probability distributions** — normal, $t$, $\chi^2$ and $F$ have a
+  PDF, CDF and inverse. Binomial, Poisson and geometric have a PMF and CDF.
 - **Inference suite** — hypothesis tests, confidence intervals, ANOVA.
-- **Stat plots** — histogram, box plot and scatter, overlaid on the graphing
-  engine.
+- **Stat plots** — scatter, xy-line, histogram, box and normal probability.
 
 ## Linear algebra
 
@@ -75,37 +74,34 @@ Everything below is implemented and hardware-verified on both the Pico 1 H
   In REAL mode a non-real result says so rather than returning `NaN`.
 - Complex-aware arithmetic and elementary functions; complex-valued
   **variables, lists and matrices**, with full complex linear algebra.
-- Integer powers of a complex base are computed exactly rather than routed
-  through `exp`/`log`, so `(2+3i)^2` is exact.
+- Integer powers use direct multiplication to reduce rounding errors.
+  For example, `(2+3i)^2` gives `-5+12i`.
 
 ## Symbolic math (CAS)
 
 `simplify`, `expand`, `factor`, `diff`, `solve` (complex-aware), and a bounded
 form of symbolic `integ`. Reachable inline from the home screen as ordinary
-function calls, or via the `F6` CAS menu / typed `cas` command.
+function calls. Type `cas` at Home to open the CAS menu.
 
-The integrator's limit is differential algebra, not the hardware —
-[docs/references/risch-algorithm.md](docs/references/risch-algorithm.md)
-explains where it stops and why.
+See [the integration notes](docs/references/risch-algorithm.md) for
+the scope of the symbolic rules and the numerical fallback.
 
 ## Apps and scripting
 
 - **App launcher** — `F6` on the home screen, or the `apps` command. `ESC`
-  from an app returns to the launcher; `HOME` goes straight back to the
-  calculator from anywhere.
+  goes back one level. Leave a running script or its graphics display
+  before returning Home.
 - **Notepad** — plain-text notes under `/picocalc/notes/`, on a shared
   line-numbered text editor.
 - **File browser** — directory navigation plus rename, delete, and cut/move
   between folders.
 - **MicroPython, embedded and running on the device** — pinned to upstream
-  v1.28.0. Write a script on the calculator, press RUN, read its output, save
-  it, power-cycle, and reload it. `ESC` stops a runaway loop; two unread
-  presses kill a script that has stopped responding.
-- **The `calc` module** — 54 functions that give a script the calculator
-  itself: evaluate expressions through the same pipeline the home screen uses,
+  v1.28.0. Save a script with `F2` and run it with `F1`. By default,
+  `ESC` interrupts a running script.
+- **The `calc` module** — scripts can evaluate expressions through the same pipeline the home screen uses,
   read and write the calculator's variables, call the CAS, plot and analyse
   graphs, reach the six lists and ten matrices, draw on the screen, read keys,
-  and read and write SD files. See
+  and read and write files. See
   [guide chapter 16](docs-site/guide/16-micropython.md).
 - **Apps on the SD card** — a folder under `/picocalc/apps/` with a manifest
   becomes its own launcher tile, so an app can be installed by copying a
@@ -113,9 +109,8 @@ explains where it stops and why.
 
 ## Device and platform
 
-- **Two boards, one source tree** — Pico 1 H (RP2040, Cortex-M0+, softfloat)
-  and Pico 2 H (RP2350, Cortex-M33, hardware FPU) both build from the same
-  code, with the hardware differences confined to `src/platform/`.
+- **Two processors, one source tree** — Pico 1 (RP2040, Cortex-M0+, softfloat)
+  and Pico 2 W (RP2350, Cortex-M33, hardware FPU).
 - **Built-in help browser** (type `help` or `?`) — the function catalog is driven
   by the same table the parser registers from, so it cannot drift from what the
   firmware actually accepts.
@@ -123,7 +118,7 @@ explains where it stops and why.
   (`-DPICOCALC_FONT=spleen|juliamono|iosevka|unifont|terminus`), all carrying
   the same math-glyph slot map (`π θ σ Σ μ λ ≠ √ ∠ ⇒ …`).
 - **Status bar** with angle/display mode and battery level (cached STM32 read,
-  refreshed every 30 s, cyan while charging; `--` on units whose keyboard
+  normally refreshed every 5 s, cyan while charging, `--` on units whose keyboard
   firmware predates the battery register).
 - **Screenshots** — `Alt+P` saves the current screen, graphs included, as a PNG
   in `/picocalc/screenshots/` on the SD card. **Limitation: graphics drawn by a
@@ -131,8 +126,9 @@ explains where it stops and why.
   straight onto the display and leaves nothing to save.
 - **Standby** via ON/OFF, the `standby` command or an optional idle timeout.
   Tap ON/OFF to resume. Use `poweroff` to shut down after saving your work.
-- **Reboot to bootloader** from the MODE screen, so flashing does not require
-  reaching for the BOOTSEL button.
+- **Two restart options** in [F3 MODE](USAGE.md#mode-f3). **Bootloader (SD)**
+  opens the OS menu once, as does `bootloader` at Home. **USB BOOTSEL** opens
+  USB programming mode. Writing over USB bypasses the SD backup.
 - **Serial line injection** — a host script can submit expressions over USB and
   read back the result and its type, which is what makes on-device regression
   runs repeatable rather than hand-driven. See

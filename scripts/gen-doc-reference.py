@@ -88,6 +88,16 @@ def parse_catalog(src_path: Path) -> list[dict[str, str]]:
 
     body = text[array_start + 1 : end]
 
+    # The catalog shows one example. The evaluator accepts ranges of
+    # argument counts for some list and matrix functions.
+    vm = src_path.with_name("unified_vm.cpp").read_text()
+    ranges = {}
+    for table in ("kListFnTable", "kMatFnTable"):
+        rows = vm.split(table + "[] = {", 1)[1].split("};", 1)[0]
+        for name, low, high in re.findall(r'\{"(\w+)",\s*(\d+),\s*(\d+)\}', rows):
+            if low != high:
+                ranges[name] = f"{low}–{high}"
+
     entries = []
     for line in body.split("\n"):
         stripped = line.strip()
@@ -101,7 +111,7 @@ def parse_catalog(src_path: Path) -> list[dict[str, str]]:
                 "name": m.group("name"),
                 "sig": m.group("sig"),
                 "desc": m.group("desc"),
-                "arity": m.group("arity"),
+                "arity": ranges.get(m.group("name"), m.group("arity")),
             }
         )
     return entries

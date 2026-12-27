@@ -6,9 +6,9 @@
 On the home screen, type `help` or `?` and press ENTER. Use LEFT or RIGHT
 to select the KEYS tab.
 
-## EVERY SCREEN
+## CALCULATOR KEYS
 
-- `F1 EDIT  editor (Y=/PAR/POL)`
+- `F1 EDIT  Y=, PAR, POL, SEQ`
 - `F2 WIN   window settings`
 - `F3 MODE  modes and boot menu`
 - `F4 TRC   trace (opens graph)`
@@ -16,7 +16,7 @@ to select the KEYS tab.
 - `F6 APPS  app launcher (home)`
 - `HOME     back to home screen`
 - `ESC      back / cancel edit`
-- `Alt+P    save a screenshot`
+- `Alt+P    screenshot (SD only)`
 
 ## COMMANDS (type on home)
 
@@ -26,7 +26,7 @@ to select the KEYS tab.
 - `bootloader SD menu (F3 MODE)`
 - `apps     app launcher (also F6; app also ok)`
 - `diag     diagnostics screen`
-- `files    SD file browser`
+- `files    browse your files Start without SD to use internal files. Restart to change drives.`
 - `cas      CAS operations menu`
 - `lists    data list editor`
 - `stats    statistics screen (list/stat also ok)`
@@ -61,10 +61,11 @@ to select the KEYS tab.
 - `L        toggle axis labels`
 - `LT/RT    move trace cursor`
 - `UP/DOWN  next curve (trace)`
-- `F6 CALC  analyze: value zero`
-- `min max intersect dy/dx int;`
-- `ENTER places bounds/points,`
-- `ESC cancels; root -> x, ans`
+- `F6 CALC  except in SEQ`
+- `Zero/min/max: two bounds,`
+- `then a guess. Intersect:`
+- `two curves, then a guess.`
+- `ENTER confirms, ESC cancels`
 
 ## TABLE
 
@@ -101,6 +102,7 @@ to select the KEYS tab.
 
 - `arrows   move cursor`
 - `F2 SAVE  F3 LOAD  F4 NEW`
+- `Save before LOAD or NEW.`
 - `ESC      leave (twice if unsaved)`
 - `notes are .txt files in`
 - `/picocalc/notes`

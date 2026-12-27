@@ -2,12 +2,11 @@
 
 This chapter covers function mode — plotting $y = f(x)$. Parametric, polar and
 sequence modes are in
-[Parametric, polar and sequence](08-parametric-polar-sequence.md), and they
-share everything here except the editor and the independent variable.
+[Parametric, polar and sequence](08-parametric-polar-sequence.md).
 
 ## The Y= editor
 
-Press **`F1`** from anywhere to open the editor for the active graph mode. In
+Press **`F1`** at Home to open the editor for the active graph mode. In
 function mode that is the Y= editor, with **seven slots**, `Y1` through `Y7`.
 
 | Key | Action |
@@ -18,7 +17,7 @@ function mode that is the Y= editor, with **seven slots**, `Y1` through `Y7`.
 | `DEL` | Clear the slot |
 | `F5` | Graph |
 
-Type an expression in terms of `x`. A slot that will not parse is drawn in
+Press `ENTER`, type an expression in terms of `x` and press `ENTER` to accept. A slot that will not parse is drawn in
 **red**, so you can see a typo without leaving the editor.
 
 Toggling a slot off keeps the expression but stops plotting it — useful for
@@ -73,7 +72,6 @@ Setting the visible region is in [Window and zoom](05-window-and-zoom.md).
 
 ## A note on `x`
 
-Graphing evaluates your expression once per sample point with `x` set to that
-point, so **whatever you had stored in `x` is overwritten by drawing a graph**.
-That is normal and matches how TI calculators behave, but it does mean `x` is a
-poor choice for storing a value you want to keep.
+Drawing a curve restores your previous value of `x` after sampling. A
+successful CALC operation writes a new location to `x`. See
+[Variables and storage](02-variables-and-storage.md).

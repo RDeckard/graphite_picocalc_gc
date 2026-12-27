@@ -72,7 +72,10 @@ active stat plots rather than to your functions. Data rarely lives inside the
 default $\pm 10$ window, so a scatter plot that appears blank usually just needs
 `Z`.
 
-## A usual sequence
+## Fit a line to your data
+
+Return to Home before typing each command. Choose an unused Y= slot if
+`Y1` already contains a function you want to keep.
 
 1. `lists` — type the data into `l1` and `l2`.
 2. `plot` — turn on a scatter of `l1` against `l2`.

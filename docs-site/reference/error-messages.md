@@ -15,13 +15,11 @@ Grouped by what you were probably doing.
 
 `Syntax error` is by far the most common, and the causes are predictable:
 
-- **Case.** Everything is lowercase. `SIN(0)`, `Pi`, `L1` are all errors.
+- **Case.** Use lowercase for scalar variables, functions and lists. `SIN(0)`, `Pi`, `L1` are all errors.
 - **Wrong argument count.** Check the
   [Function catalog](function-catalog.md) — `round` takes two arguments, `seq`
   takes five.
 - **Unbalanced parentheses.**
-- **A bare `i`** in REAL mode. The imaginary unit is only bound in `a+bi` and
-  `r∠θ` modes.
 
 `Too deeply nested` has a fixed limit rather than a memory-dependent one.
 Assigning part of the expression to a variable and referring to that is the
@@ -37,7 +35,7 @@ usual way around it.
 | `Undefined in interval` | The function is undefined somewhere in the interval |
 | `Undefined slope` | The derivative does not exist there |
 
-**`Non-real result` is a mode message, not a mistake.** `sqrt(-4)` is refused in
+A bare `i` in REAL mode gives **`Non-real result`**. `sqrt(-4)` is refused in
 REAL mode and answers `2i` in `a+bi` mode. Switch on the MODE screen (`F3`),
 Number row. See [Complex numbers](../guide/14-complex-numbers.md).
 
@@ -49,7 +47,8 @@ function blows up. Narrow the bounds to exclude it.
 
 | Message | Means |
 |---|---|
-| `Bad store target` | The left side of `->` is not something you can store into |
+| `Variables are lowercase a-z` | Use `2->a` in place of `2->A` |
+| `Bad store target` | The right side of `->` is not something you can store into |
 | `Store target mismatch` | The value's type does not match the target |
 | `e is reserved (Euler's e)` | `e` is Euler's number, not a variable |
 | `i is reserved (imaginary unit)` | `i` is the imaginary unit |
@@ -64,7 +63,7 @@ case-sensitive and `A` is not a variable.
 | `Expected a list` | A list argument got something else |
 | `List length mismatch` | Two lists in one operation have different lengths |
 | `List too long (max 10000)` | Beyond the per-list element limit |
-| `Too many lists (20)` | Beyond the total list limit |
+| `Too many lists (20)` | All 20 named slots are in use in the list editor |
 | `Too many named lists` | Beyond the named-list limit |
 | `Out of list memory` | No room for another list of that size |
 | `Non-real list` | A list holds complex values where reals were needed |
@@ -99,14 +98,13 @@ rows of the right. `dim([A])` reports the shape as a list.
 
 | Message | Means |
 |---|---|
-| `Bad seq range` | The sequence range is not valid |
-| `Bad seq step` | The step is zero or the wrong sign for the range |
+| `Bad seq range` | The step points away from the end of the range |
+| `Bad seq step` | The step is zero or a parameter is undefined |
 | `Syntax error in seq formula` | The formula inside `seq(...)` will not parse |
 | `Bad solve bound` | A bound given to `solve` is not usable |
 | `Bad bounds` | The interval is reversed or degenerate |
 
-A step of the wrong sign is the usual cause: `seq(x,x,10,1,1)` counts up from 10
-towards 1 and never arrives.
+`seq(x,x,10,1,1)` reports `Bad seq range`. Use `seq(x,x,10,1,-1)` to count down.
 
 ## Other
 
@@ -118,15 +116,19 @@ towards 1 and never arrives.
 | `Too long` | Input exceeds a field's length |
 | `Too complex` | The expression exceeds an internal limit |
 
+## Saving your work
+
+- **`Flash write failed`** means an internal save failed. Keep the
+  current session open and record important changes before restarting.
+  Preferences always use flash, even in an SD session.
+- **`SD card: OK (readable)`** in `diag` is a
+  [read check](../guide/02-variables-and-storage.md#check-the-card).
+  If an SD save fails, check free space and write protection. Graphite
+  keeps using the storage selected at startup.
+
 ## If the device reboots by itself
 
-That is a crash, not an error message, and it is a bug worth reporting. The
-**next** boot prints a line like:
-
-```
-fault: previous boot hard-faulted at pc=0x...
-```
-
-That address is the single most useful thing in a bug report. Please include
-it, along with the board you are using, the firmware version, and the
-expression that caused it — see the repository's issue templates.
+If you see a `fault:` line in the serial log on the next boot, copy
+the whole line, including the `pc` and `lr` addresses. Include the
+board, the build ID from `diag`, whether an SD card was present at
+startup and the expression or keys that preceded the reboot.

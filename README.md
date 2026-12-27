@@ -1,20 +1,16 @@
 # Graphite — a graphing calculator for the PicoCalc
 
-[![Build](https://github.com/moodoki/graphite_picocalc_gc/actions/workflows/build.yml/badge.svg)](https://github.com/moodoki/graphite_picocalc_gc/actions/workflows/build.yml)
-[![Docs](https://github.com/moodoki/graphite_picocalc_gc/actions/workflows/docs.yml/badge.svg)](https://github.com/moodoki/graphite_picocalc_gc/actions/workflows/docs.yml)
-[![Release](https://img.shields.io/github/v/release/moodoki/graphite_picocalc_gc?label=release)](https://github.com/moodoki/graphite_picocalc_gc/releases/latest)
+[![Build](https://github.com/RDeckard/graphite_picocalc_gc/actions/workflows/build.yml/badge.svg)](https://github.com/RDeckard/graphite_picocalc_gc/actions/workflows/build.yml)
+[![Docs](https://github.com/RDeckard/graphite_picocalc_gc/actions/workflows/docs.yml/badge.svg)](https://github.com/RDeckard/graphite_picocalc_gc/actions/workflows/docs.yml)
+[![Release](https://img.shields.io/github/v/release/moodoki/graphite_picocalc_gc?label=upstream)](https://github.com/moodoki/graphite_picocalc_gc/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT%20%C2%B7%20firmware%20GPL--2.0-blue)](NOTICE.md)
 
 TI-83/84-inspired graphing calculator firmware for the
 [ClockworkPi PicoCalc](https://www.clockworkpi.com/picocalc), written in C++17
-on the Raspberry Pi Pico SDK. Runs on both the Pico 1 H (RP2040) and Pico 2 H
-(RP2350) modules from one source tree.
+on the Raspberry Pi Pico SDK. This fork adds standby, internal storage and
+an SD boot menu on Pico 1 and Pico 2 W.
 
-> The download below is the upstream release. For
-> [standby and power-off](USAGE.md#standby-and-power-off),
-> [build this fork from source](#quick-start-building-from-source).
-
-**[Download v0.5.2](https://github.com/moodoki/graphite_picocalc_gc/releases/latest)**
+**[Install this fork](#install)** · [First steps](docs-site/getting-started/first-steps.md)
 · [Features](FEATURES.md) · [How to use it](USAGE.md) ·
 [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
@@ -25,22 +21,16 @@ on the Raspberry Pi Pico SDK. Runs on both the Pico 1 H (RP2040) and Pico 2 H
   <em>Seven functions at once, on the real hardware.</em>
 </p>
 
-> **Status**: feature-complete as a graphing calculator, plus a symbolic CAS
-> and a programmable app platform. **Phases 0 through 6 are done and
-> hardware-verified on both boards** — `v0.5.0`, 2026-08-23. Phase 6 added an
-> app launcher, a shared text editor, a file browser with move/rename/delete,
-> Notepad, and **MicroPython, embedded and running on the device**. You can
-> write a Python script on the calculator, run it, and `import calc` to
-> evaluate expressions, read and write the calculator's variables, call the
-> CAS, plot and analyse graphs, reach the calculator's lists and matrices,
-> list and read and write files, and draw on the screen and read keys. A
-> script folder dropped under `/picocalc/apps/` becomes its own launcher
-> tile. Full breakdown in [ROADMAP.md](ROADMAP.md).
+After installation, you can calculate, plot and save work without a card.
+Graphite keeps preferences in flash. Start with an SD card to use the files
+and history on it, or without one to use a separate set in internal flash.
+Restart to switch between them. Graphite never merges them. Screenshots require
+a writable SD card. See [Storage](USAGE.md#storage).
 
 ## What it does
 
 - **Scientific and symbolic** — natural math display with stacked fractions and
-  raised exponents; exact forms (`sqrt(8)` shows as `2√2`, `sin(pi/3)` as
+  raised exponents; exact forms (`sqrt(8)` shows as `2√2`, `sin(pi/3)` in radians as
   `√3/2`); a CAS with `simplify`, `expand`, `factor`, `diff`, `integ` and
   `solve`.
 - **Graphing** — function, parametric, polar and sequence modes, with trace,
@@ -53,8 +43,8 @@ on the Raspberry Pi Pico SDK. Runs on both the Pico 1 H (RP2040) and Pico 2 H
   row-echelon form, eigenvalues and eigenvectors.
 - **Complex numbers** throughout — `a+bi` and `r∠θ` modes, with complex-valued
   variables, lists and matrices.
-- **Persistence** — history, variables and graph settings are saved to the
-  SD card.
+- **Apps** — take notes, manage files and write [MicroPython scripts](docs-site/guide/16-micropython.md).
+  Use `import calc` for the calculator's variables, CAS, plots and keyboard.
 
 <p align="center">
   <img src="docs-site/images/natural-math.png" width="320"
@@ -71,7 +61,7 @@ display rather than reproducing a $96\times64$ monochrome one.
 
 ## Hardware
 
-| | Pico 1 H (RP2040) | Pico 2 H (RP2350) |
+| | Pico 1 (RP2040) | Pico 2 W (RP2350) |
 |---|---|---|
 | CPU | $2\times$ Cortex-M0+ @ 125 MHz | $2\times$ Cortex-M33 @ 150 MHz |
 | SRAM | 264 KB | 520 KB |
@@ -84,52 +74,36 @@ Details in [docs/hardware.md](docs/hardware.md).
 
 ## Install
 
-Grab `picocalc_graphcalc-pico.uf2` (Pico 1) or `picocalc_graphcalc-pico2.uf2`
-(Pico 2) from the
-[latest upstream release](https://github.com/moodoki/graphite_picocalc_gc/releases/latest),
-hold **BOOTSEL** while plugging in USB-C, and drop the file onto the volume
-that appears. Then read [USAGE.md](USAGE.md).
+**Using [UF2 Loader](https://github.com/RDeckard/uf2loader)?** Use its current
+PCVOL1 menu and the packaged `Graphite.uf2` for your board. Back up your work
+first. USB flashing bypasses the menu's backup and can overwrite the bootloader
+or internal data.
 
-## SD menu builds
+| Board | Build target | Menu at the SD root | Copy the package to |
+| --- | --- | --- | --- |
+| Pico 1 | `pico` | `BOOT2040.UF2` | `pico1-apps/Graphite.uf2` |
+| Pico 2 W | `pico2_w` | `BOOT2350.UF2` | `pico2-apps/Graphite.uf2` |
 
-For a storage-aware UF2 Loader, use the packaged `Graphite.uf2`. When building from source, run this from the repository root with your board, raw UF2 and the version in your build. Example for Pico 1:
+Keep the same FAT32 card with this PicoCalc. Hold **F1** at power-on and
+select **Graphite.uf2** to review the installation. **Run** starts the OS
+already in flash. The first upgrade from the SD-only version starts with
+an empty internal volume. Your files stay on the card. Set your preferences
+again in `settings` and **F3 MODE**.
 
-```sh
-python3 tools/package_sd.py pico build/pico/picocalc_graphcalc.uf2 Graphite.uf2 69d7734-rd4.2
-```
-
-Copy the result to `pico1-apps/` on the SD. For Pico 2 W, use `pico2_w`, its own build and `pico2-apps/`. Graphite keeps settings in `/picocalc/settings.dat` on the SD.
+**Standalone USB installation** is separate. Follow the
+[USB instructions](docs-site/getting-started/build-and-flash.md#standalone-usb-installation)
+only on devices without UF2 Loader.
 
 ## Quick start (building from source)
 
-```bash
-# 1. Dependencies (macOS)
-brew install cmake ninja git python3 picotool
-brew install --cask gcc-arm-embedded   # ARM GNU Toolchain → /Applications/ArmGNUToolchain
-# Do NOT use the Homebrew *formula* arm-none-eabi-gcc — it ships without newlib
-# and fails at link with "nosys.specs: No such file or directory".
+Follow [Build and flash](docs-site/getting-started/build-and-flash.md) for
+dependencies, checkout and commands for both targets. The SD packaging step
+adds the internal volume declaration to the raw build. Use the same build
+identifier for CMake and `tools/package_sd.py`.
 
-# 2. Clone this repo, plus the Pico SDK inside it
-git clone --recurse-submodules https://github.com/RDeckard/graphite_picocalc_gc.git
-cd graphite_picocalc_gc
-git clone -b 2.2.0 --recurse-submodules https://github.com/raspberrypi/pico-sdk.git
-
-# 3. Environment (the toolchain path carries its version — check yours with
-#    ls -d /Applications/ArmGNUToolchain/*/arm-none-eabi | sort -V | tail -1)
-export PICO_SDK_PATH="$PWD/pico-sdk"
-export PICO_TOOLCHAIN_PATH="/Applications/ArmGNUToolchain/16.2.rel1/arm-none-eabi"
-
-# 4. Build → build/pico{,2}/picocalc_graphcalc.uf2
-./scripts/build-all.sh
-
-# 5. Flash — hold BOOTSEL, plug in USB-C
-cp build/pico/picocalc_graphcalc.uf2 /Volumes/RPI-RP2/
-```
-
-Already running Graphite? **Home → `F3` MODE → USB BOOTSEL → ENTER** opens
-USB flashing. **Bootloader (SD)** opens the [OS menu](USAGE.md#mode-f3)
-on devices with UF2 Loader. Full setup notes:
-[docs/dev-environment.md](docs/dev-environment.md).
+**Upstream Graphite** · **[Download v0.5.2](https://github.com/moodoki/graphite_picocalc_gc/releases/tag/v0.5.2)**
+provides standalone Pico 1 and Pico 2 builds. Those files lack this fork's
+internal storage, standby and return to the SD menu.
 
 ## Documentation
 

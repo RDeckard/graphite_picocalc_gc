@@ -1,126 +1,67 @@
-# Hardware Reference
+# Hardware reference
 
-## ClockworkPi PicoCalc
+The PicoCalc mainboard provides the display, keyboard, SD socket,
+external RAM and power management. Check the installed Raspberry Pi
+module before selecting a firmware image.
 
-The PicoCalc consists of a swappable Raspberry Pi Pico module mounted on the **ClockworkPi v2.0 mainboard**, which provides display, keyboard, audio, storage, and power management peripherals shared across all Pico module variants.
+## Modules for the SD menu
 
-## Pico module comparison
-
-| | Pico 1 H (RP2040) | Pico 2 H (RP2350) |
+| | Pico 1 | Pico 2 W |
 |---|---|---|
-| **CPU** | $2\times$ Cortex-M0+ | $2\times$ Cortex-M33 |
-| **Clock** | 133 MHz (overclockable to 200–250 MHz) | 150 MHz (stock) |
-| **SRAM** | 264 KB | 520 KB |
-| **Flash** | 2 MB onboard | 4 MB onboard |
-| **FPU** | None — software float via ROM routines | Single-precision hardware |
-| **DSP** | None | SIMD, saturating math |
-| **GPIO** | 26 exposed | 26 exposed |
-| **Bootrom math** | Hand-optimized softfloat (QFPLIB-derived) | Standard with FPU |
-| **PIO** | $2\times$ state machines (4 each) | $3\times$ state machines (4 each) |
+| CMake board | `pico` | `pico2_w` |
+| Processor | RP2040, two Cortex-M0+ cores | RP2350, two Cortex-M33 cores |
+| Standard clock | 125 MHz | 150 MHz |
+| SRAM | 264 KiB | 520 KiB |
+| Onboard flash | 2 MiB | 4 MiB |
+| Floating point | Software | Single-precision hardware |
+| SD menu file | `BOOT2040.UF2` | `BOOT2350.UF2` |
 
-## Mainboard peripherals (constant across modules)
+For USB programming or serial logs, use the Pico module's **micro-USB**
+port. The carrier board's USB-C connector provides charging. With UF2
+Loader installed, use the [SD installation procedure](../docs-site/getting-started/build-and-flash.md#install-with-uf2-loader)
+to preserve the resident loader and protect the internal volume.
 
-### Display
+## Pin assignments
 
-- **Panel**: 4-inch IPS LCD, $320\times320$ pixels, RGB565
-- **Controller**: ST7365P (~99% command-compatible with ILI9488)
-- **Interface**: 4-wire SPI
-- **Backlight**: PWM-controlled via STM32 co-processor
-- **Refresh strategy**: PIO + DMA on core 1, line-buffered or full-framebuffer mode
+These are GPIO numbers on the Pico. The linked implementation files
+specify the mapping used in this tree.
 
-### Keyboard
+| Device | GPIO | Source |
+|---|---|---|
+| LCD | SCK 10, MOSI 11, MISO 12, CS 13, DC 14, reset 15 | [lcdspi.h](../drivers/lcdspi/lcdspi.h) |
+| Keyboard controller | I2C1 SDA 6, SCL 7, address `0x1F` | [i2ckbd.h](../drivers/i2ckbd/i2ckbd.h) |
+| Standby wake input | 9 | [standby_io.cpp](../src/platform/standby_io.cpp) |
+| PSRAM | SCK 21, MOSI 2, MISO 3, CS 20 | [CMakeLists.txt](../CMakeLists.txt) |
+| SD card | SPI0 SCK 18, MOSI 19, MISO 16, CS 17, detect 22 | [sd_card.cpp](../src/platform/sd_card.cpp) |
+| Audio PWM (unused) | Left 26, right 27 | [pwm_sound.h](../drivers/pwm_sound/pwm_sound.h) |
 
-- **Layout**: 67-key QWERTY, calculator-style
-- **Scanning**: managed by an STM32 co-processor on the mainboard
-- **Interface**: I2C between STM32 and the Pico module
-- **I2C address**: `0x1F` (verify against latest Coyote OS `keyboard_definition.h`)
-- **Function keys**: F1–F6 along the top row
-- **Modifier keys**: Shift, Ctrl, Alt; "2nd" and "Alpha" are software-only (mapped from key combinations)
+## Display
 
-### External memory
+Graphite renders RGB565 on a 320 by 320 display. The
+[display driver](../src/platform/display.cpp) expands pixels to the
+three-byte RGB666 wire format and uses hardware SPI and DMA. The two
+targets use different rendering buffers. See [Architecture](architecture.md#targets-and-memory).
 
-- **PSRAM**: 8 MB, SPI-attached
-  - Read/write speed: ~30–40 Mbit/s sequential
-  - Random-access write: ~$30\times$ slower than SRAM
-  - Use cases: framebuffer (Pico 1), large data, CAS pool, MicroPython heap (Pico 2 optional)
-- **SD card**: full-size slot, 32 GB FAT32 card included
-  - File system: FatFs (vendored as `drivers/fatfs/`)
-  - Use cases: programs, saved variables, history, configuration, app data
+## Keyboard and power
 
-### Audio
+The STM32 scans the keyboard and controls both backlights.
+[system.cpp](../src/platform/system.cpp) polls its battery register
+and caches the result. The Pico's internal ADC temperature channel
+reads the die temperature. Older STM32 firmware may lack the battery
+register or coordinated shutdown. See
+[Standby and power-off](../USAGE.md#standby-and-power-off).
 
-- **Output**: piezo buzzer, PWM-driven
-- **Drivers**: `drivers/pwm_sound/`
-- **Use cases**: optional UI feedback, alarms, simple tones
+## Memory and storage
 
-### Power
-
-- **Battery**: 18650 Li-ion cell
-- **Charging**: built-in circuit, USB-C input
-- **Voltage monitoring**: exposed via ADC on the Pico (TBD: confirm pin from schematic)
-
-## Pinout reference
-
-Keep canonical pin assignments here as they're discovered during driver integration. Update from `drivers/<driver>/` source files and the ClockworkPi schematic.
-
-| Function | Pico GPIO | Notes |
-|----------|-----------|-------|
-| LCD SPI MOSI | TBD | From `lcdspi/` |
-| LCD SPI SCK | TBD | From `lcdspi/` |
-| LCD CS | TBD | |
-| LCD DC | TBD | Data/Command |
-| LCD RST | TBD | |
-| Keyboard I2C SDA | TBD | From `i2ckbd/` |
-| Keyboard I2C SCL | TBD | |
-| PSRAM SPI MOSI | TBD | From `rp2040-psram/` |
-| PSRAM SPI MISO | TBD | |
-| PSRAM SPI SCK | TBD | |
-| PSRAM CS | TBD | |
-| SD SPI MOSI | TBD | |
-| SD SPI MISO | TBD | |
-| SD SPI SCK | TBD | |
-| SD CS | TBD | |
-| Audio PWM | TBD | From `pwm_sound/` |
-| Battery monitor ADC | TBD | |
-
-## Performance benchmarks
-
-Empirical numbers gathered during development. Update with measurements from each major task.
-
-### Floating-point operations
-
-| Operation | Pico 1 (133 MHz, softfloat) | Pico 2 (150 MHz, FPU) |
-|-----------|----------------------------|----------------------|
-| `double + double` | ~50 cycles | ~5 cycles |
-| `double * double` | ~100 cycles | ~5 cycles |
-| `sin(double)` | ~250 cycles | ~50 cycles |
-| `exp(double)` | ~300 cycles | ~80 cycles |
-| `pow(double, double)` | ~500 cycles | ~150 cycles |
-
-### Display rendering
-
-| Operation | Pico 1 | Pico 2 |
-|-----------|--------|--------|
-| Full screen clear ($320\times320$) | TBD | TBD |
-| 320-point function plot | TBD | TBD |
-| Full frame line-buffer DMA | TBD | TBD |
-
-(Fill in from week 7–8 task 4.2 profiling.)
+The mainboard has 8 MiB of SPI-attached PSRAM for working memory.
+Arrange transfers in contiguous blocks where practical. The SD path
+uses [FatFs](../drivers/README.md) with a FAT32 card. Internal flash
+holds preferences and a separate store for sessions started without
+a card. See [Storage](../USAGE.md#storage).
 
 ## Schematic and datasheets
 
-Canonical hardware references:
-
-- ClockworkPi PicoCalc schematic — https://github.com/clockworkpi/PicoCalc/blob/master/clockwork_Mainboard_V2.0_Schematic.pdf
-- ST7365P datasheet — https://github.com/clockworkpi/PicoCalc/blob/master/ST7365P_SPEC_V1.0.pdf
-- RP2040 datasheet — https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf
-- RP2350 datasheet — https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf
-- Pico 1 SDK datasheet — https://datasheets.raspberrypi.com/pico/raspberry-pi-pico-c-sdk.pdf
-- Pico 2 SDK datasheet — https://datasheets.raspberrypi.com/picow/connecting-to-the-internet-with-pico-w.pdf
-
-## Known limitations
-
-- The on-board LED GPIO differs between Pico 1 (GPIO 25) and Pico 2 (different pin and connection — verify from board files). Use the `PICO_DEFAULT_LED_PIN` macro from the SDK rather than hard-coding.
-- Without a hardware FPU, `double` operations on Pico 1 are ~$5\times$ slower than on Pico 2. Profile heavy compute paths and consider `float` for graph-evaluation hot loops if needed.
-- PSRAM access is SPI-mediated; random-access patterns are dramatically slower than sequential. Layout data structures with sequential access in mind when stored in PSRAM.
-- The keyboard co-processor introduces ~1–5 ms latency on key events. Not noticeable for typing, but be aware for fast-input scenarios (key-repeat tuning).
+- [ClockworkPi mainboard v2.0 schematic](https://github.com/clockworkpi/PicoCalc/blob/master/clockwork_Mainboard_V2.0_Schematic.pdf)
+- [ST7365P display controller](https://github.com/clockworkpi/PicoCalc/blob/master/ST7365P_SPEC_V1.0.pdf)
+- [RP2040](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf)
+- [RP2350](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf)

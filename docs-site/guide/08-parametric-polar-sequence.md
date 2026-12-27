@@ -79,7 +79,9 @@ MODE has a *Seq plot* row with two styles:
 |---|---|
 | The x/y window bounds | `Tmin`/`Tmax`/`Tstep`, `THmin`/`THmax`/`THstep` |
 | Zoom keys | Which editor `F1` opens |
-| Trace, CALC, table, split screen | The table's columns and trace readout |
+| Trace, table, split screen | The table's columns and trace readout |
+
+CALC is available in function, parametric and polar modes only.
 
 Trace reports the parameter as well as the point — `t` in parametric, `θ` in
 polar — because on these curves the position alone does not tell you where you

@@ -12,8 +12,9 @@ expression.
 [[1,2][3,4]]->[A]
 ```
 
-**Or with the editor**: type `mat` (or `matrix`) on the home screen, pick a
-slot, set its dimensions and fill in the cells.
+For the **matrix editor**, type `mat` (or `matrix`) at Home. Use `TAB` to
+change slots, `F7` to set dimensions and `ENTER` to edit a cell. `F8`
+clears the matrix.
 
 ## Reading and writing elements
 
@@ -92,7 +93,8 @@ in `a+bi` number mode you will see them rather than an error. See
 | Function | Direction |
 |---|---|
 | `list2mat(l1,l2)` | Lists become the columns of a matrix |
-| `mat2list([A],l1)` | Matrix columns become lists |
+| `mat2list([A],l1)` | Copy the first column into `l1` |
+| `mat2list([A],l1,l2)` | Copy the first two columns into `l1` and `l2` |
 
 Useful for moving data between the statistics tools, which work on lists, and
 linear algebra, which works on matrices.

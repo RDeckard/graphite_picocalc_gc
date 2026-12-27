@@ -168,9 +168,5 @@ PYEOF
 echo
 echo "== Done: $(find "$OUT" -name '*.md' | wc -l | tr -d ' ') pages in $OUT =="
 echo
-echo "To publish to the GitHub wiki:"
-echo "  git clone git@github.com:moodoki/graphite_picocalc_gc.wiki.git /tmp/gpc-wiki"
-echo "  rsync -a --delete --exclude .git $OUT/ /tmp/gpc-wiki/"
-echo "  cd /tmp/gpc-wiki && git add -A && git commit -m 'Sync wiki from docs-site/' && git push"
-echo
-echo "See docs-site/README.md for the CI-driven alternative (needs a WIKI_TOKEN secret)."
+echo "Review the generated pages before publishing to your own fork's wiki."
+echo "See docs-site/README.md for publishing instructions."

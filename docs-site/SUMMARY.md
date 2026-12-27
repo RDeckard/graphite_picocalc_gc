@@ -1,9 +1,7 @@
 # Summary
 
-Single source of truth for navigation order and page titles. All three
-generators (`scripts/gen-wiki.sh`, `scripts/gen-offline.sh`, and the future
-MkDocs config) read this file — add a page here when you add one to the
-tree, in the order it should appear.
+The wiki and offline generators read this list for navigation order and
+page titles. Add each new page where you want it to appear.
 
 - [Home](index.md)
 - Getting started

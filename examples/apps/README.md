@@ -1,17 +1,18 @@
 # Example SD apps
 
-Copy either directory to `/picocalc/apps/` on the SD card and it becomes
-its own tile in the launcher (`F6` from the home screen, or type `apps`).
+Copy an app directory (`hello`, `quadratic` or `periodic`) to
+`/picocalc/apps/` on your SD card. Start Graphite with that card
+inserted, then press **`F6`** at Home or type `apps`. For example, the
+`hello` directory should contain both files below.
 
 ```
 /picocalc/apps/hello/app.txt
 /picocalc/apps/hello/main.py
 ```
 
-The card is scanned once at boot and again whenever it is re-mounted, so
-a card swap replaces the tiles rather than duplicating them — but adding
-an app to a card that is already in the slot needs a reboot or an eject
-and re-insert.
+Start with `hello` if you want to keep your graph settings. `quadratic`
+stores coefficients in `a`, `b` and `c` and uses `calc.plot`, which
+clears all seven Y= slots and writes a new function to `Y1`.
 
 ## app.txt
 
@@ -33,6 +34,9 @@ An app is skipped — logged over serial, never fatal — when its `entry`
 names a file that does not exist, when the composed path is too long for
 the 64-byte field, or when `type` claims to be something this firmware
 cannot run.
+
+The launcher checks up to 32 entries in `/picocalc/apps/` and registers
+up to 16 apps. It reads the first 512 bytes of each manifest.
 
 ## What an app can do
 

@@ -1,6 +1,6 @@
 # 14. Complex numbers
 
-## The Number mode decides everything
+## Choose a number mode
 
 The MODE screen (**`F3`**) has a *Number* row with three settings:
 
@@ -50,15 +50,11 @@ That last point is the practical reason to switch to `a+bi` even if you are not
 doing complex arithmetic deliberately: real matrices routinely have complex
 eigenvalues.
 
-## Integer powers are exact
+## Integer powers
 
-`(2+3i)^2` is computed directly rather than as $e^{2\ln(2+3i)}$. The general
-route accumulates a small error that can show up in the last digit or two of an
-otherwise exact answer, so integer powers take a path that does not.
-
-You are unlikely to notice this working — which is the point. It is mentioned
-because it is the kind of thing that produces a puzzling final digit if it is
-*not* done.
+Graphite computes `(2+3i)^2` by multiplication, giving `-5+12i`. This
+avoids rounding errors from taking a complex logarithm and exponential.
+Floating-point arithmetic can still introduce rounding on other inputs.
 
 ## Trig in DEGREE mode
 
