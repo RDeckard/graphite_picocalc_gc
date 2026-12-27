@@ -1,4 +1,4 @@
-Graphite i18n 2 fr
+Graphite i18n 3 fr
 [ui]
 ←→ Onglet  ↑↓ Défiler  ESC Retour
 [/]
@@ -77,27 +77,27 @@ F2 WIN régler la fenêtre
 F3 MODE modes et menu de démarrage
 F4 TRC suivi (ouvre le graphe)
 F5 GRPH graphe <-> table
-F6 APPS lanceur (accueil)
+F6 APPS  Shift+F1 sur HOME (ou apps)
 HOME retour à l'accueil
 ESC retour / annuler la saisie
 Alt+P capture (SD uniquement)
 #COMMANDES (sur HOME)
 help (?) aide, L change la langue
+settings éclairage et délai de veille
+Alt+, baisser  Alt+. éclaircir
+Alt+Space éclairer le clavier
 standby veille jusqu'à ON/OFF
-poweroff arrêt complet
-  sauvegarder d'abord
+poweroff enregistrer avant l'arrêt
 bootloader menu SD (F3 MODE)
-apps lanceur d'applis
-  (aussi F6 ou app)
 diag diagnostic
-files parcourir les fichiers
-  Sans SD au démarrage :
-  fichiers internes. Redémarrer
-  pour changer de disque.
+apps lanceur (ou app, Shift+F1)
+files SD au départ ou disque interne.
+  Redémarrer pour changer de disque.
+matrix matrices   const constantes
 cas menu de calcul formel
 lists éditeur de listes
-stats statistiques
-  (ou list/stat)
+stats statistiques (ou list/stat)
+solve résolution numérique
 dist aide aux lois
 test inférence (ou infer)
 plot régler les graphes stats
@@ -129,7 +129,7 @@ Y= 'S' ombrer dessus/dessous
 L noms des axes oui/non
 ←→ déplacer le curseur de suivi
 ↑↓ courbe suivante (suivi)
-F6 CALC sauf en SEQ
+F6 CALC Shift+F1 sauf en SEQ
 Zero/min/max : 2 bornes,
 puis une estimation. Intersect :
 2 courbes, puis une estimation.
@@ -179,9 +179,9 @@ F2 CUT marquer pour déplacement
 F3 MOVE déplacer ici
 F4 REN renommer
 F5 MKDIR nouveau dossier
-DEL supprimer (confirmer,
-  dossiers vides
-  uniquement)
+DEL effacer fichier ou dossier vide
+Y puis ENTER confirme. N puis ENTER
+ou ESC annule.
 #LIST EDITOR (commande lists)
 flèches changer de cellule
 ENTER/saisie éditer ou ajouter
@@ -215,10 +215,10 @@ DEL vider puis saisir
 ←→ changer la valeur
 ENTER choisir ou redémarrer
 USB BOOTSEL pour flash USB
-Bootloader (SD) ouvre une fois
-  le menu des OS. Enregistrer
-  d'abord avec F2. Laisser
-  la carte du menu en place.
+Bootloader (SD) ouvre le menu des OS.
+Enregistrer notes et scripts avec F2.
+Garder la même SD. Un changement d'OS
+y copie le disque interne.
 [/]
 [syntax]
 #CASSE
@@ -324,9 +324,15 @@ signatures : onglet FUNC
 [messages]
 (empty)|(vide)
 (no matching files)|(aucun fichier correspondant)
+(trimmed)|(tronqué)
 (unsaved)|(non enregistré)
+1-6/ENTER:INSERT ESC:BACK|1-6 ou ENTER insérer   ESC retour
+1-7/ENTER:SELECT ESC:BACK|1-7 ou ENTER choisir   ESC retour
 Already here|Déjà ici
+Alt+, dim  Alt+. bright  Alt+Space keys|Alt+, Alt+. écran   Alt+Space clavier
 Ans is read-only|Ans en lecture seule
+At HOME, type files to browse.|Sur HOME, tapez files pour explorer.
+Atomic mass unit (kg)|Unité de masse atomique (kg)
 BIOS busy|BIOS occupé
 Bad SD menu|Menu SD invalide
 Bad arguments|Arguments invalides
@@ -356,6 +362,7 @@ Column length mismatch|Colonnes de longueurs différentes
 Complex eigenvalues|Valeurs propres complexes
 Complex lists not supported|Listes complexes non gérées
 Complex max 5000 cells|Complexes limités à 5000 valeurs
+Computing...|Calcul en cours...
 Counts must be >=0|Effectifs négatifs interdits
 Cut|Coupé
 Delete failed|Échec de la suppression
@@ -363,12 +370,24 @@ Deleted|Supprimé
 Dim mismatch|Dimensions incompatibles
 Dir not empty|Dossier non vide
 Domain error|Hors du domaine de définition
+ENT:EDIT SPC:SEL DEL:CLR S:SHD F5:GRPH|ENT édit SPC sél DEL eff S omb F5:GRPH
 ENTER adds a value|ENTER ajoute une valeur
 ENTER edit/toggle   ESC back to table|ENTER modifier    ESC retour à TABLE
 ENTER opens the OS menu on SD|ENTER ouvre le menu des OS sur SD
 ENTER reboots for USB flashing|ENTER redémarre pour flasher par USB
+ENTER:EDIT DEL:CLR ESC:BACK|ENTER éditer   DEL vider   ESC retour
+ENTER:EDIT DEL:CLR F5:GRPH ESC:BACK|ENTER éditer DEL vider F5:GRPH ESC fin
+ENTER:EDIT DEL:ROW F6/F7:SORT Alt+N:NEW|ENTER édit DEL ligne F6/F7 tri Alt+N +
+ENTER:EDIT SPC:SEL DEL:CLR F5:GRPH|ENTER édit SPC choix DEL vider F5:GRPH
+ENTER:EDIT/SOLVE DEL:CLEAR ESC:BACK|ENTER édit/résoudre DEL vider ESC fin
+ENTER:INSERT <>:DESC ESC:BACK|ENTER insérer  ←→ détails  ESC retour
+ENTER:OPEN  ESC:BACK|ENTER ouvrir   ESC retour
+ESC exits.|ESC pour quitter.
+ESC:BACK|ESC retour
 Eigen limit is 10x10|Taille maximale pour eigen : 10x10
 Eigenvalues did not converge|Valeurs propres sans convergence
+Electron mass (kg)|Masse de l'électron (kg)
+Elementary charge (C)|Charge élémentaire (C)
 Empty|Vide
 Empty column|Colonne vide
 Empty list|Liste vide
@@ -394,11 +413,16 @@ Flash write failed|Échec écriture flash
 Folder created|Dossier créé
 Freq must be int >= 0|Fréquence entière >= 0 requise
 Freq total too large|Somme des fréquences trop élevée
+Gas const (J/mol K)|Const. des gaz (J/mol K)
 Graph: plots draw with funcs;|Graph affiche courbes et données
+Gravitational const|Constante de gravitation
 Guess?|Estimation ?
 Index out of range|Indice hors limites
 Into itself|Déplacement dans son propre dossier
 Key light starts off.|Clavier non éclairé au démarrage.
+L/R:CHANGE ENTER:CALC ESC:BACK|←→ changer   ENTER calcul   ESC retour
+L/R:CHANGE ENTER:EDIT F5:GRPH ESC:BACK|←→ changer ENTER édit F5:GRPH ESC fin
+L/R:CHANGE ENTER:EDIT/CALC ESC:BACK|←→ changer  ENTER édit/calcul  ESC fin
 LEFT/RIGHT change   ESC back|LEFT/RIGHT modifier    ESC retour
 Language not saved|Langue non mémorisée
 Left Bound?|À gauche ?
@@ -445,6 +469,7 @@ Need sigma>0, n>=1|Il faut sigma>0, n>=1
 Need sigma>0, n>=1, 0<conf<1|Il faut sigma>0, n>=1, 0<conf<1
 Need sigmas>0, n>=1|Il faut des sigma>0 et n>=1
 Need two lists|Deux listes requises
+Neutron mass (kg)|Masse du neutron (kg)
 New|Nouveau
 No SD card|Carte SD absente
 No SD menu|Menu SD absent
@@ -479,7 +504,9 @@ Perfect fit (se=0)|Ajustement parfait (se=0)
 Pooled p is 0 or 1|p groupé vaut 0 ou 1
 Power off failed|Échec de l'arrêt
 Powering off...|Extinction...
+Proton mass (kg)|Masse du proton (kg)
 Read failed|Échec de la lecture
+Reduced Planck (J s)|Planck réduite (J s)
 Renamed|Renommé
 Right Bound?|À droite ?
 SD read failed|Lecture SD échouée
@@ -493,11 +520,14 @@ Shots folder full|Dossier plein
 Singular matrix|Matrice singulière
 Sort needs PSRAM|Tri impossible sans PSRAM
 Source gone|Source introuvable
+Speed of light (m/s)|Vitesse de la lumière (m/s)
 Stat plot has no data.|Aucune donnée à tracer.
+Std gravity (m/s2)|Pesanteur standard (m/s²)
 Store target mismatch|Destination incompatible
 Store target needs a list|La destination exige une liste
 Syntax error|Erreur de syntaxe
 Syntax error in seq formula|Erreur de syntaxe dans seq
+TAB:MAT ENTER:EDIT F7:DIM F8:CLR|TAB:MAT  ENTER éditer  F7:DIM F8 vider
 Tap ON/OFF again to resume.|ON/OFF à nouveau pour reprendre.
 Tap ON/OFF for standby.|Appui bref sur ON/OFF pour la veille
 Too big to edit|Fichier trop gros pour l'éditeur
@@ -507,6 +537,8 @@ Too long|Trop long
 Too many list terms|Trop de termes dans la liste
 Too many lists (20)|Trop de listes (20)
 Too many named lists|Trop de listes nommées
+Type on the keyboard to test input.|Tapez pour tester le clavier.
+UP/DOWN:SCROLL ESC:BACK|↑↓ défiler   ESC retour
 Undefined at point|Non défini en ce point
 Undefined in interval|Non défini sur cet intervalle
 Undefined result|Résultat indéfini
@@ -516,38 +548,55 @@ Unknown mode|Mode inconnu
 Unknown unit|Unité inconnue
 Unsaved! F2 saves, ESC again discards|F2 sauver   ESC quitter sans sauver
 Upper Limit?|Borne sup. ?
+Vacuum permeability|Perméabilité du vide
+Vacuum permittivity|Permittivité du vide
 Values must be finite|Valeurs finies requises
 Variables are lowercase a-z|Variables en minuscules de a à z
+Y=yes N=no ENTER|Y=oui N=non ENTER
 Z on graph = ZoomStat|Z sur le graphe active ZoomStat
 ZBox: corner 1  ENTER set / ESC|ZBox coin 1  ENTER fixer / ESC
 ZBox: corner 2  ENTER zoom / ESC|ZBox coin 2  ENTER zoom / ESC
 Zero within-group variance|Variance intragroupe nulle
+[GRAPH] F4:TRC F5:PANE aF5/ESC:FULL|[GRAPH] F4:TRC F5 volet aF5/ESC plein
+[TABLE] F2:SETP F5:PANE aF5/ESC:FULL|[TABLE] F2:SETP F5 volet aF5/ESC plein
 augment needs two matrices|augment exige deux matrices
 convert needs (value, from, to)|convert(valeur,source,destination)
 delete dir?|Effacer dossier ?
 delete file?|Effacer fichier ?
+done|terminé
 e is reserved (Euler's e)|e est réservé (nombre d'Euler)
 empty input|Saisie vide
 flash unavailable|flash indisponible
+free|libre
+heap|tas
 i is reserved (imaginary unit)|i est réservé (unité imaginaire)
 interpreter unavailable|Interpréteur indisponible
+iterations|itérations
 l1-l6 are fixed|l1 à l6 sont fixes
 list2mat takes l1-l6 args|list2mat attend l1 à l6
 lower curve?|courbe du bas ?
 mat2list needs ([A], l1, ...)|mat2list attend ([A], l1, ...)
+model:|Modèle
 n must be an integer|n doit être entier
 name=|nom=
 newdir=|nouveau dossier=
 no SD card|carte SD absente
 norm takes one list|norm attend une liste
+raised|erreur
 read error|erreur de lecture
+read-only|lecture seule
 rename=|renommer=
+rows,cols=|lignes,cols=
+settings (lights)|settings (éclairage)
 solve needs (expr, var, guess) or (expr, var, lo, hi)|solve(expr,var,x0) ou (...,min,max)
 solve var must be a-z (not e/i) or theta|solve attend a-z (sauf e,i) ou theta
-type help for docs|Tapez help pour l'aide
+stopped|arrêté
+stored|stocké
+type help for docs|Tapez help
 unexpected trailing input|Texte inattendu après l'expression
 upper curve?|courbe du haut ?
 usage: py <statement>|Syntaxe : py <instruction>
+warning: iteration cap hit|Limite d'itérations atteinte
 x values are constant|Toutes les valeurs de x sont égales
 x, n must be integers|x et n doivent être entiers
 [/]

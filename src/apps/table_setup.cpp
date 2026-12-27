@@ -147,9 +147,7 @@ void TableSetupScreen::render(gfx::Framebuffer& fb) {
     font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 8,
                      ui::tr("ENTER edit/toggle   ESC back to table"), kGrayLine);
 
-    const int sk = platform::kScreenH - 20;
-    fb.fill_rect(0, sk, platform::kScreenW, 20, ui::kBarBg);
-    font.draw_string(fb, 2, sk + 4, "ENTER:EDIT DEL:CLR ESC:BACK", kGrayLine);
+    ui::draw_hint_bar(fb, "ENTER:EDIT DEL:CLR ESC:BACK");
 }
 
 TableSetupScreen& table_setup_screen() {

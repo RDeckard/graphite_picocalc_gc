@@ -13,7 +13,7 @@ to select the KEYS tab.
 - `F3 MODE  modes and boot menu`
 - `F4 TRC   trace (opens graph)`
 - `F5 GRPH  graph <-> table`
-- `F6 APPS  app launcher (home)`
+- `F6 APPS  Shift+F1 at HOME (or apps)`
 - `HOME     back to home screen`
 - `ESC      back / cancel edit`
 - `Alt+P    screenshot (SD only)`
@@ -21,15 +21,20 @@ to select the KEYS tab.
 ## COMMANDS (type on home)
 
 - `help (?) with SD pack, L toggles EN/FR`
+- `settings lights and standby timer`
+- `Alt+, dim  Alt+. brighten the LCD`
+- `Alt+Space cycle the keyboard light`
 - `standby  pause until ON/OFF`
-- `poweroff turn off fully save work first`
+- `poweroff save work before shutdown`
 - `bootloader SD menu (F3 MODE)`
-- `apps     app launcher (also F6; app also ok)`
 - `diag     diagnostics screen`
-- `files    browse your files Start without SD to use internal files. Restart to change drives.`
+- `apps     launcher (or app, Shift+F1)`
+- `files    SD at boot, else internal. Restart to change drives.`
+- `matrix   matrices   const   constants`
 - `cas      CAS operations menu`
 - `lists    data list editor`
-- `stats    statistics screen (list/stat also ok)`
+- `stats    statistics (list/stat too)`
+- `solve    numerical equation solver`
 - `dist     distribution helper`
 - `test     inference (infer ok)`
 - `plot     stat plot setup`
@@ -61,7 +66,7 @@ to select the KEYS tab.
 - `L        toggle axis labels`
 - `LT/RT    move trace cursor`
 - `UP/DOWN  next curve (trace)`
-- `F6 CALC  except in SEQ`
+- `F6 CALC  Shift+F1 except in SEQ`
 - `Zero/min/max: two bounds,`
 - `then a guess. Intersect:`
 - `two curves, then a guess.`
@@ -117,7 +122,9 @@ to select the KEYS tab.
 - `F3 MOVE  move it here`
 - `F4 REN   rename`
 - `F5 MKDIR new folder`
-- `DEL      delete (confirms; folders must be empty)`
+- `DEL  delete file or empty folder`
+- `Y then ENTER deletes. N then ENTER`
+- `or ESC cancels.`
 
 ## LIST EDITOR (lists cmd)
 
@@ -165,4 +172,7 @@ to select the KEYS tab.
 - `LT/RT    change value`
 - `ENTER    select or reboot`
 - `USB BOOTSEL for USB flashing`
-- `Bootloader (SD) opens the OS menu once. Save with F2 first. Keep the menu card inserted.`
+- `Bootloader (SD) opens the OS menu.`
+- `Save notes and scripts with F2 first.`
+- `Keep the same card. An OS switch`
+- `backs up internal storage to SD.`

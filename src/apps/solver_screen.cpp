@@ -145,7 +145,7 @@ void SolverScreen::solve() {
     // hide exactly the information this line exists to show.
     std::snprintf(result_[1], sizeof(result_[1]), "f(%s) = %.3g", kVars[var_].label,
                   static_cast<double>(sr.residual));
-    std::snprintf(result_[2], sizeof(result_[2]), "%d iterations", sr.iterations);
+    std::snprintf(result_[2], sizeof(result_[2]), "%d %s", sr.iterations, ui::tr("iterations"));
     // The found root lands in the variable and Ans, TI-solver style.
     math::engine().vars().set_real(slot, sr.root);
     math::engine().vars().set_real(math::Variables::kAns, sr.root);

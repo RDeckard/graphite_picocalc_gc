@@ -317,8 +317,8 @@ void FileBrowserScreen::begin_delete() {
     // deletion is the one irreversible action here, so it should not be
     // reachable by a repeated stray press of the same key.
     char question[ui::PromptLine::kMaxLabel];
-    std::snprintf(question, sizeof(question), "%s y/n ",
-                  ui::tr(e->is_dir ? "delete dir?" : "delete file?"));
+    std::snprintf(question, sizeof(question), "%s %s ",
+                  ui::tr(e->is_dir ? "delete dir?" : "delete file?"), ui::tr("Y=yes N=no ENTER"));
     prompt_.open(question);
 }
 
@@ -350,7 +350,7 @@ void FileBrowserScreen::commit_prompt() {
     const char* name = prompt_.text();
 
     if (prompt_kind_ == Prompt::kConfirmDelete) {
-        const bool yes = name[0] == 'y' || name[0] == 'Y';
+        const bool yes = (name[0] == 'y' || name[0] == 'Y') && name[1] == 0;
         prompt_.close();
         prompt_kind_ = Prompt::kNone;
         if (yes) {

@@ -1,11 +1,13 @@
 #include "apps/const_screen.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 #include "gfx/font.hpp"
 #include "ui/chrome.hpp"
+#include "ui/language.hpp"
 #include "ui/screen_manager.hpp"
 #include "math/catalog.hpp"
 #include "math/format.hpp"
@@ -91,7 +93,9 @@ bool ConstScreen::on_key(const platform::KeyEvent& ev) {
             // tail is still truncated — stop as soon as the remainder fits
             // fully in the column (don't scroll off into empty space).
             const int col_px = platform::kScreenW - 4 - kSummaryX;
-            if (gfx::main_font().text_width(cs[selected_].summary + desc_scroll_) > col_px) {
+            const auto* desc = ui::tr(cs[selected_].summary);
+            if (gfx::main_font().text_width(desc) - desc_scroll_ * gfx::main_font().width() >
+                col_px) {
                 ++desc_scroll_;
                 invalidate_all();
             }
@@ -132,17 +136,18 @@ void ConstScreen::render(gfx::Framebuffer& fb) {
         format_value_short(cs[i].value, val, sizeof(val));
         font.draw_string(fb, kValX, y, val, kWhite);
         char summary[40];
-        const char* desc = cs[i].summary;
+        const char* desc = ui::tr(cs[i].summary);
         if (i == selected_ && desc_scroll_ > 0) {
-            desc += desc_scroll_;  // left/right horizontal scroll (selected row)
+            // A card change may shorten the active translation.
+            const int columns = (platform::kScreenW - 4 - kSummaryX) / font.width();
+            const int last = std::max(0, static_cast<int>(std::strlen(desc)) - columns);
+            desc += std::min(desc_scroll_, last);
         }
         gfx::fit_text(font, desc, platform::kScreenW - 4 - kSummaryX, summary, sizeof(summary));
         font.draw_string(fb, kSummaryX, y, summary, kGrayLine);
     }
 
-    const int sk = platform::kScreenH - 20;
-    fb.fill_rect(0, sk, platform::kScreenW, 20, ui::kBarBg);
-    font.draw_string(fb, 2, sk + 4, "ENTER:INSERT <>:DESC ESC:BACK", kGrayLine);
+    ui::draw_hint_bar(fb, "ENTER:INSERT <>:DESC ESC:BACK");
 }
 
 ConstScreen& const_screen() {

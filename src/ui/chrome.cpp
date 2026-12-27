@@ -196,7 +196,7 @@ void draw_softkeys(gfx::Framebuffer& fb, const char* const labels[6]) {
 void draw_hint_bar(gfx::Framebuffer& fb, const char* hint) {
     const auto& font = gfx::main_font();
     fb.fill_rect(0, kSoftkeyY, platform::kScreenW, kSoftkeyBarH, kBarBg);
-    font.draw_string(fb, 2, kSoftkeyY + 4, hint, platform::colors::kGrayLine);
+    font.draw_string(fb, 2, kSoftkeyY + 4, ui::tr(hint), platform::colors::kGrayLine);
 }
 
 }  // namespace ui

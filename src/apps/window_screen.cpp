@@ -191,9 +191,7 @@ void WindowScreen::render(gfx::Framebuffer& fb) {
         }
     }
 
-    const int sk = platform::kScreenH - 20;
-    fb.fill_rect(0, sk, platform::kScreenW, 20, ui::kBarBg);
-    font.draw_string(fb, 2, sk + 4, "ENTER:EDIT DEL:CLR F5:GRPH ESC:BACK", kGrayLine);
+    ui::draw_hint_bar(fb, "ENTER:EDIT DEL:CLR F5:GRPH ESC:BACK");
 }
 
 WindowScreen& window_screen() {

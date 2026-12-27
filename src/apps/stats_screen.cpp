@@ -227,7 +227,7 @@ void StatsScreen::calculate() {
         }
         add_kv("n", r.n);
         if (!r.converged) {
-            add_line("warning: iteration cap hit");
+            add_line(ui::tr("warning: iteration cap hit"));
         }
 
         // Model expression: display (wrapped) and optional Y-slot
@@ -236,7 +236,7 @@ void StatsScreen::calculate() {
         char model[128];
         math::stats::format_model(r, math::angle_mode() == math::AngleMode::kDegrees, model,
                                   sizeof(model));
-        add_line("model:");
+        add_line(ui::tr("model:"));
         const size_t len = std::strlen(model);
         for (size_t at = 0; at < len; at += 36) {
             char part[kLineChars];
@@ -248,7 +248,8 @@ void StatsScreen::calculate() {
             std::snprintf(y.expr[store_slot_], sizeof(y.expr[store_slot_]), "%s", model);
             y.enabled[store_slot_] = true;
             save_graph_state();
-            std::snprintf(buf, sizeof(buf), "stored %c y%d", gfx::kGlyphStore, store_slot_ + 1);
+            std::snprintf(buf, sizeof(buf), "%s %c y%d", ui::tr("stored"), gfx::kGlyphStore,
+                          store_slot_ + 1);
             add_line(buf);
         }
     }
@@ -414,7 +415,7 @@ void StatsScreen::render(gfx::Framebuffer& fb) {
                          kGridLine);
     }
     if (computing_) {
-        font.draw_string(fb, 12, hint_y + 20, "Computing...",
+        font.draw_string(fb, 12, hint_y + 20, ui::tr("Computing..."),
                          platform::Color::from_rgb(255, 200, 0));
     } else if (msg_ != nullptr) {
         font.draw_string(fb, 12, hint_y + 20, ui::tr(msg_), kRed);

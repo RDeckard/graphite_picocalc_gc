@@ -209,9 +209,7 @@ void SlotEditorScreen::render(gfx::Framebuffer& fb) {
     }
 
     // Softkey bar
-    const int sk = platform::kScreenH - 20;
-    fb.fill_rect(0, sk, platform::kScreenW, 20, ui::kBarBg);
-    font.draw_string(fb, 2, sk + 4, softkey_text(), kGrayLine);
+    ui::draw_hint_bar(fb, softkey_text());
 }
 
 }  // namespace apps

@@ -6,7 +6,7 @@ MicroPython and the calculator's `calc` module.
 
 ## The launcher
 
-Press **`F6`** on the home screen, or type `apps`.
+At Home, press **`Shift+F1`** (`F6`) or type `apps`.
 
 Save an open note or program with **`F2`** before leaving. Use `ESC` to
 go back one level and `HOME` to return to the calculator. Exit a running
@@ -54,7 +54,7 @@ The browser opens the [storage selected at startup](02-variables-and-storage.md#
 | **`F3`** | MOVE — move it here |
 | **`F4`** | REN — rename |
 | **`F5`** | MKDIR — new folder |
-| **`DEL`** | Delete (confirms; folders must be empty) |
+| **`DEL`** | Delete a file or empty folder with `Y` then `ENTER`. Cancel with `ESC` or `N` then `ENTER` |
 
 Moving is a two-step: select a file, `F2` to mark it, navigate to where you
 want it, `F3` to drop it there.

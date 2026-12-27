@@ -7,18 +7,18 @@ installed build. Use Left and Right for the [function catalog](docs-site/referen
 [key reference](docs-site/reference/key-reference.md) and
 [syntax notes](docs-site/reference/syntax-reference.md).
 
-Graphite starts in English by default. For French help, messages and settings
-tips, copy [i18n.fr.txt](help/i18n.fr.txt) to `/Graphite/i18n.fr.txt` on the
-SD card. In **HELP**, press **L** to switch languages. **L FR** switches to
-French and **L EN** to English. Menu names, commands, function names and
-keys stay in English.
+Graphite starts in English by default. For French help, prompts and key hints,
+copy [i18n.fr.txt](help/i18n.fr.txt) to `/Graphite/i18n.fr.txt` on the
+SD card. Use the file from the same release as the firmware. In **HELP**,
+press **L** to switch languages. **L FR** switches to French and **L EN**
+to English. Menu names, commands, function names and keys stay in English.
 
 Until you choose with **L**, a compatible boot menu can set the language
 when you first install Graphite or switch back from another OS. Graphite
 remembers the language across restarts and updates. Once you choose in
 **HELP**, that choice takes priority even when you switch systems. If the
-pack is missing or damaged, Graphite uses English until the pack is available
-again.
+pack is missing, damaged or from an incompatible release, Graphite uses
+English. Your language choice returns with the matching pack.
 
 For capabilities, see [Features](FEATURES.md). For installation and
 updates, see [Build and flash](docs-site/getting-started/build-and-flash.md).
@@ -333,7 +333,11 @@ a running script or its graphics display with `ESC` before returning Home.
 |-----|--------------|
 | **Notepad** | Plain-text notes under `/picocalc/notes/`. `F2` saves, `F3` loads, `F4` starts a new file |
 | **Python** | Write and run MicroPython. Same editor keys as Notepad, plus `F1` RUN. Files live under `/picocalc/programs/` |
-| **Files** | Browse files for this session. `ENTER` opens a directory, `F4` renames, `F5` makes a folder, `DEL` deletes |
+| **Files** | Browse files for this session. `ENTER` opens a directory, `F4` renames, `F5` makes a folder, `DEL` asks before deleting |
+
+To delete a file or an empty folder in **Files**, press `DEL`, type `Y`
+and press `ENTER`. The same keys work in French. Press `ESC` to cancel,
+or type `N` and press `ENTER`.
 
 A star before the filename marks unsaved edits. Save with `F2` **before**
 loading another file, pressing `F4` or switching editors. These actions can

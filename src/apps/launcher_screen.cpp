@@ -135,10 +135,7 @@ void LauncherScreen::render(gfx::Framebuffer& fb) {
         font.draw_string(fb, platform::kScreenW - w - 4, kTopY - 20, pos, kGrayLine);
     }
 
-    const char* const keys[6] = {"", "", "", "", "", ""};
-    ui::draw_softkeys(fb, keys);
-    font.draw_string(fb, 2, platform::kScreenH - ui::kSoftkeyBarH + 4, "ENTER:OPEN  ESC:BACK",
-                     kGrayLine);
+    ui::draw_hint_bar(fb, "ENTER:OPEN  ESC:BACK");
 }
 
 LauncherScreen& launcher_screen() {

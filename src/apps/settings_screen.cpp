@@ -147,8 +147,7 @@ void SettingsScreen::render(gfx::Framebuffer& fb) {
     font.draw_string(fb, 12, kTopY + kNumRows * kRowH + 84, ui::tr("Key light starts off."),
                      kGrayLine);
 
-    const char* const keys[6] = {"", "", "", "", "", ""};
-    ui::draw_softkeys(fb, keys);
+    ui::draw_hint_bar(fb, "Alt+, dim  Alt+. bright  Alt+Space keys");
 }
 
 SettingsScreen& settings_screen() {

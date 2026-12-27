@@ -23,7 +23,7 @@ namespace ui {
 // and act on the submitted/cancelled flags.
 class PromptLine {
 public:
-    static constexpr std::size_t kMaxLabel = 24;
+    static constexpr std::size_t kMaxLabel = 38;  // 37 cells plus the terminator
     static constexpr std::size_t kMaxError = 40;
 
     // `initial` pre-fills the input (rename), or null for an empty one.

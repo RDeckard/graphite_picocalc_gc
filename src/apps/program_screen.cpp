@@ -183,10 +183,10 @@ void ProgramScreen::finish_run() {
         return;
     }
 
-    std::snprintf(header_, sizeof(header_), "%s   heap %u free%s",
-                  interrupted ? "stopped" : (last_run_ok_ ? "done" : "raised"),
-                  static_cast<unsigned>(scripting::python().heap_free()),
-                  g_log.truncated() ? "  (trimmed)" : "");
+    const char* state = interrupted ? "stopped" : (last_run_ok_ ? "done" : "raised");
+    std::snprintf(header_, sizeof(header_), "%s  %s %u %s%s%s", ui::tr(state), ui::tr("heap"),
+                  static_cast<unsigned>(scripting::python().heap_free()), ui::tr("free"),
+                  g_log.truncated() ? " " : "", g_log.truncated() ? ui::tr("(trimmed)") : "");
 
     // A failed run scrolls to the END, where the traceback is; a clean
     // one stays at the top, where a table or a report starts. Neither

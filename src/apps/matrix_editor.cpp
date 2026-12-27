@@ -113,12 +113,14 @@ void MatrixEditorScreen::refresh_cells() {
 
     if (cur_slot_ == kAnsSlot) {
         if (m.size() == 0) {
-            std::snprintf(title_, sizeof(title_), "Ans  (no matrix result)");
+            std::snprintf(title_, sizeof(title_), "Ans  (%s)", ui::tr("No matrix result"));
         } else {
-            std::snprintf(title_, sizeof(title_), "Ans  %dx%d  read-only", rows, cols);
+            std::snprintf(title_, sizeof(title_), "Ans  %dx%d  %s", rows, cols,
+                          ui::tr("read-only"));
         }
     } else if (m.size() == 0) {
-        std::snprintf(title_, sizeof(title_), "[%c]  empty - F7:DIM", 'A' + cur_slot_);
+        std::snprintf(title_, sizeof(title_), "[%c]  %s - F7:DIM", 'A' + cur_slot_,
+                      ui::tr("Empty"));
     } else {
         std::snprintf(title_, sizeof(title_), "[%c]  %dx%d", 'A' + cur_slot_, rows, cols);
     }
@@ -148,7 +150,7 @@ void MatrixEditorScreen::refresh_cells() {
     }
 
     if (dim_prompt_) {
-        std::snprintf(prompt_, sizeof(prompt_), "rows,cols=");
+        std::snprintf(prompt_, sizeof(prompt_), "%s", ui::tr("rows,cols="));
         cur_val_[0] = 0;
     } else if (m.size() == 0) {
         prompt_[0] = 0;

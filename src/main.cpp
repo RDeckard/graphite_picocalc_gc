@@ -420,12 +420,13 @@ public:
         font.draw_string(fb, 8, y, line, kWhite, kBlack);
         y += lh * 2;
 
-        font.draw_string(fb, 8, y, "Type on the keyboard to test input.", kGrayLine, kBlack);
+        font.draw_string(fb, 8, y, ui::tr("Type on the keyboard to test input."), kGrayLine,
+                         kBlack);
         y += lh;
         // 8px-wide font on a 320px panel: keep lines under ~38 chars.
-        font.draw_string(fb, 8, y, "ESC exits.", kGrayLine, kBlack);
+        font.draw_string(fb, 8, y, ui::tr("ESC exits."), kGrayLine, kBlack);
         y += lh;
-        font.draw_string(fb, 8, y, "Type files on home for SD list.", kGrayLine, kBlack);
+        font.draw_string(fb, 8, y, ui::tr("At HOME, type files to browse."), kGrayLine, kBlack);
 
         // Color bars: visual check for channel order / 565->666 conversion.
         const int bar_y = platform::kScreenH - 24;

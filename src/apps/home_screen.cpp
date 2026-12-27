@@ -1136,14 +1136,19 @@ void HomeScreen::render(gfx::Framebuffer& fb) {
     input_.render(fb, 2 + font.width() + 2, kInputY + 8, platform::kScreenW - font.width() - 8,
                   font, true);
 
-    // Help discoverability (typed-command era): dim hint on the empty
-    // input line pointing at `help`. kGridLine, not kGrayLine — the
-    // latter reads near-white on the panel and was jarring here (HW
-    // 2026-07-18).
+    // Keep commands distinct from input without using the dark graph grid colour.
     if (input_.empty()) {
-        const char* hint = ui::tr("type help for docs");
-        font.draw_string(fb, platform::kScreenW - font.text_width(hint) - 4, kInputY + 8, hint,
-                         kGridLine);
+        constexpr auto kHint = platform::Color::from_rgb(144, 144, 144);
+        const char* help = ui::tr("type help for docs");
+        const char* lights = ui::tr("settings (lights)");
+        int x = platform::kScreenW - 4 - font.text_width(help);
+        const int room = font.text_width(lights) + 2 * font.width();
+        if (x - room >= 2 + 2 * font.width()) {
+            font.draw_string(fb, platform::kScreenW - 4 - font.text_width(lights), kInputY + 8,
+                             lights, kHint);
+            x -= room;
+        }
+        font.draw_string(fb, x, kInputY + 8, help, kHint);
     }
 
     const char* const keys[6] = {mode_editor_label(), "WIN", "MODE", "TRC", "GRPH", "APPS"};
